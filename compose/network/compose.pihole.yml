@@ -26,7 +26,10 @@ services:
       # behaviour: AAAA gets NOERROR/NODATA, so clients use the A record. Do not use
       # address=/zone/:: instead: that answers AAAA with the unspecified address and breaks
       # IPv6-first clients. Lines are semicolon separated.
-      FTLCONF_misc_dnsmasq_lines: "address=/int.${DOMAINNAME_2:?DOMAINNAME_2 must be set}/${LXC_INFRA_LAN_IP:?LXC_INFRA_LAN_IP must be set};local=/int.${DOMAINNAME_2}/"
+      # Per-host split DNS for the budget tracker (routers use chain-local-only, so traffic via
+      # Cloudflare arrives with a Cloudflare source IP and gets 403). Same A + local= pattern,
+      # per host: deliberately no wildcard on $DOMAINNAME_2 itself (tried and reverted before).
+      FTLCONF_misc_dnsmasq_lines: "address=/int.${DOMAINNAME_2:?DOMAINNAME_2 must be set}/${LXC_INFRA_LAN_IP:?LXC_INFRA_LAN_IP must be set};local=/int.${DOMAINNAME_2}/;address=/budget.${DOMAINNAME_2}/${LXC_INFRA_LAN_IP};local=/budget.${DOMAINNAME_2}/;address=/budget-demo.${DOMAINNAME_2}/${LXC_INFRA_LAN_IP};local=/budget-demo.${DOMAINNAME_2}/"
     volumes:
       - $CONF_DIR/pihole/data:/etc/pihole
     dns:
