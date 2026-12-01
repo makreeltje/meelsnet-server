@@ -118,7 +118,7 @@ Foto's, documenten, automatisering, back-up en losse tools. Entrypoint: `lxc/pro
 | `n8n` | Workflows | 5678 (LXC-IP) | `n8n.`INT | local-only (eigen login) |
 | `docuseal` | Documenten laten ondertekenen (SQLite) | 8092 (LXC-IP) | `docuseal.`INT | local-only (eigen login; ook ondertekenlinks alleen intern) |
 | `backrest` | Back-ups (restic) | 9898 (LXC-IP) | `backup.`INT | local-only |
-| `budget-tracker` | Budget-app (eigen image) | 8090 | `budget.`D2 | local-only |
+| `budget-tracker` | Budget-app (eigen image) | 8090 | `budget.`INT | local-only |
 | `budget-tracker-demo` | Demo-instantie | 8091 | `budget-demo.`D2 | local-only |
 | `spoolman` | Filament-beheer | 8001 | `spoolman.`INT | local-only |
 | `prints-portal-2` | Printportaal (eigen image) | 8004 (LXC-IP) | `printer.`D2, `printer-2.`D2 | no-auth |
