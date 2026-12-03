@@ -10,12 +10,22 @@ http:
       tls:
         certResolver: dns-cloudflare
     paperclip-api-rtr:
-      rule: 'Host(`paperclip.{{env "DOMAINNAME_2"}}`) && (PathPrefix(`/api`) || PathPrefix(`/mcp`))'
+      rule: 'Host(`paperclip.{{env "DOMAINNAME_2"}}`) && PathPrefix(`/api`)'
       priority: 100
       entryPoints:
         - websecure
       middlewares:
         - chain-no-auth
+      service: paperclip-svc
+      tls:
+        certResolver: dns-cloudflare
+    paperclip-mcp-rtr:
+      rule: 'Host(`paperclip.{{env "DOMAINNAME_2"}}`) && PathPrefix(`/mcp`)'
+      priority: 100
+      entryPoints:
+        - websecure
+      middlewares:
+        - chain-local-only
       service: paperclip-svc
       tls:
         certResolver: dns-cloudflare
