@@ -4,7 +4,7 @@ services:
       file: ../fragments/common-service.yml
       service: common-host
     container_name: hyperion
-    image: foorschtbar/hyperion:latest@sha256:09f6cbd963bc0582b46dd981c787c7f7645f4461285ea6889c4f1420460a1121
+    image: foorschtbar/hyperion:latest@sha256:859e2d7193ce3a9d45e00b893fb2b4aa00b7225723f4d07eb164fade173cc115
     profiles: [ "home", "all" ]
     volumes:
       - $CONF_DIR/hyperion/config:/root/.hyperion
