@@ -29,6 +29,14 @@ services:
       - 32412:32412/udp
       - 32413:32413/udp
       - 32414:32414/udp
+    # Memory cap (MEE-599, MEE-764): the nightly loudness analysis grows Plex Transcoder
+    # to ~12.6 GB and thrashed all of CT 102. With the cap the OOM kill stays in this
+    # container. memswap_limit equal to the memory limit means no extra swap.
+    deploy:
+      resources:
+        limits:
+          memory: 8G
+    memswap_limit: 8G
     healthcheck:
       test: [ "CMD", "curl", "-fsSo", "/dev/null", "http://localhost:32400/identity" ]
       interval: 30s
