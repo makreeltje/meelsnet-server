@@ -4,7 +4,7 @@ services:
       file: ../fragments/common-service.yml
       service: common
     container_name: docuseal
-    image: docuseal/docuseal:3.4.0
+    image: docuseal/docuseal:3.4.2
     profiles: [ "productivity", "all" ]
     environment:
       # Internal URL (LAN/Tailscale only) used in signing links and e-mails. SQLite in /data (no DATABASE_URL set).
@@ -15,7 +15,7 @@ services:
     ports:
       - $LXC_IP:8092:3000
     healthcheck:
-      test: [ "CMD", "wget", "-qO", "/dev/null", "http://localhost:3000/" ]
+      test: [ "CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3000/" ]
       interval: 30s
       timeout: 10s
       retries: 3

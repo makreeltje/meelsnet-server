@@ -4,7 +4,7 @@ services:
       file: ../fragments/common-service.yml
       service: common
     container_name: paperless
-    image: ghcr.io/paperless-ngx/paperless-ngx:3.5.1
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.6.0
     profiles: [ "productivity", "all" ]
     environment:
       PAPERLESS_REDIS: redis://$LXC_INFRA_IP:6379
@@ -15,6 +15,7 @@ services:
       PAPERLESS_DBPASS: $PAPERLESS_DBPASS
       PAPERLESS_SECRET_KEY: $PAPERLESS_SECRET_KEY
       PAPERLESS_URL: https://paperless.$DOMAINNAME_1
+      PAPERLESS_ALLOWED_HOSTS: localhost,paperless.$DOMAINNAME_1,$LXC_IP
       PAPERLESS_APPS: allauth.socialaccount.providers.openid_connect
       PAPERLESS_SOCIALACCOUNT_PROVIDERS: >
         {

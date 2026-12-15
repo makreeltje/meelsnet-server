@@ -1,16 +1,18 @@
-http:
-  routers:
-    docuseal-rtr:
-      rule: 'Host(`docuseal.int.{{env "DOMAINNAME_2"}}`)'
-      entryPoints:
-        - websecure
-      middlewares:
-        - chain-local-only
-      service: docuseal-svc
-      tls:
-        certResolver: dns-cloudflare
-  services:
-    docuseal-svc:
-      loadBalancer:
-        servers:
-          - url: 'http://{{env "LXC_PRODUCTIVITY_IP"}}:8092'
+# Uitgezet 2026-12-03 op verzoek van Rick (niet in gebruik).
+# Bewust uitgecommentarieerd i.p.v. verwijderd: zie GITOPS.md (Traefik-regels).
+# http:
+#   routers:
+#     docuseal-rtr:
+#       rule: 'Host(`docuseal.int.{{env "DOMAINNAME_2"}}`)'
+#       entryPoints:
+#         - websecure
+#       middlewares:
+#         - chain-local-only
+#       service: docuseal-svc
+#       tls:
+#         certResolver: dns-cloudflare
+#   services:
+#     docuseal-svc:
+#       loadBalancer:
+#         servers:
+#           - url: 'http://{{env "LXC_PRODUCTIVITY_IP"}}:8092'
