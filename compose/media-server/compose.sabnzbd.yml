@@ -4,7 +4,7 @@ services:
       file: ../fragments/common-service.yml
       service: common-lsio
     container_name: sabnzbd
-    image: linuxserver/sabnzbd:5.1.3
+    image: linuxserver/sabnzbd:5.2.0
     profiles: [ "media", "all" ]
     environment:
       PUID: 1000
