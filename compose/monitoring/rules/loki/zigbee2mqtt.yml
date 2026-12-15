@@ -7,9 +7,10 @@ groups:
   - name: zigbee2mqtt
     rules:
       # Een hangende SLZB Ultima 3 geeft "SRSP - AF - dataRequest after 6000ms"; bij herstart "SRSP - SYS - ping after 6000ms".
+      # Aanhoudend: >=3 timeouts in 5 min, en dat 2 min lang waar (dus een losse timeout alarmeert niet).
       - alert: Zigbee2MQTTAdapterTimeout
-        expr: sum by (host) (count_over_time({compose_service="zigbee2mqtt"} |~ "SRSP - .* after 6000ms" [5m])) > 0
-        for: 0m
+        expr: sum by (host) (count_over_time({compose_service="zigbee2mqtt"} |~ "SRSP - .* after 6000ms" [5m])) >= 3
+        for: 2m
         labels:
           severity: critical
         annotations:
