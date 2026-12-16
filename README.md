@@ -112,7 +112,7 @@ services:
 
 Traefik draait op LXC 101 en routeert **niet** via Docker-labels (behalve voor Traefik zelf en Authentik) maar via de file provider: elke app heeft een bestand in `traefik/services/<groep>/app-<naam>.yml` met hostname, middleware-chain en backend (`http://<LXC-IP>:<poort>`). De GitOps-controller synct `traefik/` naar LXC 101; Traefik herlaadt vanzelf.
 
-De chain bepaalt de bescherming: `chain-authentik` (extern met Authentik-login), `chain-authentik-local` (alleen LAN + Authentik), `chain-local-only`, `chain-no-auth` (app heeft eigen login). Overzicht in [docs/SERVICES.md](docs/SERVICES.md#authentik-bescherming).
+De chain bepaalt de bescherming: `chain-authentik` (extern met Authentik-login), `chain-local-only`, `chain-no-auth` (app heeft eigen login). Overzicht in [docs/SERVICES.md](docs/SERVICES.md#authentik-bescherming).
 
 Er zijn twee domeinen in gebruik (`DOMAINNAME_1` en `DOMAINNAME_2`, waarden in de `.env` op LXC 101); welke app waar hangt staat in SERVICES.md. TLS-certificaten komen via de Cloudflare DNS-challenge.
 
@@ -144,7 +144,7 @@ Wijzig nooit configuratie rechtstreeks op een server: de controller overschrijft
 
 1. Compose file in de juiste stack-directory (`compose/<stack>/compose.<naam>.yml`), met een base template, vaste image-tag, `container_name`, volumes onder `$CONF_DIR/<naam>` en bij voorkeur een healthcheck (controleer dat het commando in de image bestaat; veel images hebben geen `curl`).
 2. Include toevoegen in `lxc/<lxc>/compose.yml`.
-3. Traefik-route: `traefik/services/<groep>/app-<naam>.yml` met de juiste chain. Kies bewust tussen `chain-authentik`, `chain-authentik-local`, `chain-local-only` of `chain-no-auth`.
+3. Traefik-route: `traefik/services/<groep>/app-<naam>.yml` met de juiste chain. Kies bewust tussen `chain-authentik`, `chain-local-only` of `chain-no-auth`.
 4. Nieuwe variabelen in `.env.example` zetten én op de LXC in `.env` zetten vóór de merge.
 5. **Rij toevoegen in [docs/SERVICES.md](docs/SERVICES.md)** (de docs-check in CI faalt anders).
 6. PR openen; na merge deployt de controller.

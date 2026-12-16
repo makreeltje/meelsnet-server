@@ -36,7 +36,7 @@ De GitOps controller draait **op Proxmox zelf** en ontvangt alleen een webhook n
 
 ### Path → LXC mapping
 
-De mapping wordt **dynamisch afgeleid** uit de `include:` regels in elke `lxc/<name>/compose.yml` — er is geen hardcoded tabel in de controller. Wijzig je een `compose.*.yml` onder `compose/<stack>/`, dan raakt dat alleen de LXC's die **precies dat bestand** include'en (bv. `compose.prometheus.yml` → alleen monitoring; `compose.cadvisor.yml`/`compose.alloy.yml`/`compose.portainer-agent.yml` zitten in elke LXC en raken dus alle zes). Andere bestanden in een `compose/<stack>/` directory (geen `compose.*.yml`) raken nog steeds elke LXC die uit die directory include't. Een compose-file die geen enkele LXC include't (bv. `compose.promtail.yml`) triggert geen deploy. De actuele indeling:
+De mapping wordt **dynamisch afgeleid** uit de `include:` regels in elke `lxc/<name>/compose.yml` — er is geen hardcoded tabel in de controller. Wijzig je een `compose.*.yml` onder `compose/<stack>/`, dan raakt dat alleen de LXC's die **precies dat bestand** include'en (bv. `compose.prometheus.yml` → alleen monitoring; `compose.cadvisor.yml`/`compose.alloy.yml`/`compose.portainer-agent.yml` zitten in elke LXC en raken dus alle zes). Andere bestanden in een `compose/<stack>/` directory (geen `compose.*.yml`) raken nog steeds elke LXC die uit die directory include't. Een compose-file die geen enkele LXC include't triggert geen deploy. De actuele indeling:
 
 | Gewijzigd pad | LXC | Container |
 |---|---|---|

@@ -19,11 +19,9 @@ Wat hier **niet** staat, omdat het te snel verloopt: image-versies (Renovate beh
 | Chain | Wat het doet | Gebruik |
 |---|---|---|
 | `chain-authentik` | rate-limit, secure headers, Authentik forward-auth | Extern bereikbaar met Authentik-login |
-| `chain-authentik-local` | als hierboven, maar eerst `local-only` | Nu door geen enkele actieve route gebruikt |
 | `chain-local-only` | secure headers + IP-allowlist (loopback, LAN, thuis-subnet, Docker, Tailscale `100.64.0.0/10`), geen login | Alle interne `*.int.`D2-routes; de IP-allowlist is de enige bescherming |
 | `chain-no-auth` | rate-limit + secure headers | Apps met eigen login (Plex, Immich, HA, ...) of publieke endpoints |
 | `chain-nextcloud` | rate-limit + Nextcloud-headers/redirects | Nextcloud |
-| `chain-basic-auth`, `chain-oauth`, `chain-unifi`, `chain-vgz-whitelist` | zie `traefik/chains/` | Nu door geen enkele actieve route gebruikt |
 
 Authentik zelf (`authentik.$DOMAINNAME_1`) draait op `chain-no-auth`. Apps met eigen OIDC-login tegen Authentik (Paperless, budget-tracker) hebben geen Traefik-chain met Authentik nodig.
 
@@ -174,7 +172,6 @@ Metrics, dashboards, logs en alerts. Entrypoint: `lxc/monitoring/compose.yml`.
 | `compose/media-server/compose.pinchflat.yml` | Uitgecommentarieerd in `lxc/media`; route in `traefik/inactive/`. |
 | `compose/productivity/compose.firefly.yml` | Uitgecommentarieerd in `lxc/productivity`. |
 | `compose/productivity/compose.docuseal.yml` | Uitgecommentarieerd in `lxc/productivity` (uitgezet 2026-12-03, niet meer in gebruik). Route `traefik/services/productivity/app-docuseal.yml` is volledig uitgecommentarieerd. Data (SQLite en uploads) staat nog in `/root/docker/appdata/docuseal/data`; verwijderen vraagt aparte beslissing. |
-| `compose/monitoring/compose.promtail.yml` | Niet geïncludet; vervangen door `alloy`. |
 | `compose/utilities/compose.prints-portal.yml` | Niet geïncludet; `prints-portal-2` is de actieve variant. |
 | `traefik/inactive/` | Routes voor Firefly III en Pinchflat, uitgecommentarieerd. |
 
