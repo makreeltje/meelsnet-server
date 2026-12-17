@@ -21,7 +21,9 @@ groups:
           severity: warning
         annotations:
           summary: "GitOps deploy failed, repo state not applied"
-          description: "gitops.log logged 'state NOT updated' or 'failed to update services' in the last 15m. Merges to main are not being deployed until the next webhook or manual sync succeeds."
+          description: >-
+            gitops.log logged 'state NOT updated' or 'failed to update services' in the last 15m.
+            Merges to main are not being deployed until the next webhook or manual sync succeeds.
 
       # No webhook delivery at all for 36h. Deliveries are bursty (about 8 per 24h in
       # December 2026), so a short window would false-positive. This catches a dead
@@ -35,4 +37,7 @@ groups:
           severity: warning
         annotations:
           summary: "No GitHub webhook delivery for 36h"
-          description: "The GitOps webhook listener logged no 'Delivery' line for 36h. Check systemctl status gitops-webhook, GitHub repo Settings > Webhooks > Recent Deliveries, and the Traefik route."
+          description: >-
+            The GitOps webhook listener logged no 'Delivery' line for 36h.
+            Check systemctl status gitops-webhook, GitHub repo Settings > Webhooks > Recent Deliveries,
+            and the Traefik route.
