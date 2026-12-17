@@ -1,0 +1,43 @@
+# Loki ruler rules for the GitOps controller / webhook listener (MEE-834).
+# Mounted into Loki as /loki/rules/fake/gitops-listener.yml (single tenant 'fake'),
+# see compose/monitoring/compose.loki.yml. Alerts go to Alertmanager -> Discord.
+#
+# Logs come from the Proxmox host (host="srv-mn") via Alloy:
+#   service=gitops-webhook    /var/log/gitops/webhook.log  ("Delivery ...", "Push to main ...")
+#   service=gitops-controller /var/log/gitops/gitops.log   ("[ERROR] ... state NOT updated")
+# The "state NOT updated" line is written to BOTH files, so only the controller
+# stream is matched to avoid double counting.
+groups:
+  - name: gitops-listener
+    interval: 1m
+    rules:
+      # The existing GitOpsDeployErrors rule needs ERROR lines for 5m, but a failed
+      # deploy logs a single line, so it never fires. Fire on the first line instead.
+      - alert: GitOpsStateNotUpdated
+        expr: |
+          sum(count_over_time({host="srv-mn", service="gitops-controller"} |~ "state NOT updated|failed to update services" [15m])) > 0
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "GitOps deploy failed, repo state not applied"
+          description: >-
+            gitops.log logged 'state NOT updated' or 'failed to update services' in the last 15m.
+            Merges to main are not being deployed until the next webhook or manual sync succeeds.
+
+      # No webhook delivery at all for 36h. Deliveries are bursty (about 8 per 24h in
+      # December 2026), so a short window would false-positive. This catches a dead
+      # listener, a broken GitHub webhook or a broken route, but not a single missed push.
+      # It also fires if Alloy/Loki stop ingesting this host; check those first.
+      - alert: GitOpsWebhookSilent
+        expr: |
+          absent_over_time({host="srv-mn", service="gitops-webhook"} |= "Delivery" [36h])
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "No GitHub webhook delivery for 36h"
+          description: >-
+            The GitOps webhook listener logged no 'Delivery' line for 36h.
+            Check systemctl status gitops-webhook, GitHub repo Settings > Webhooks > Recent Deliveries,
+            and the Traefik route.
