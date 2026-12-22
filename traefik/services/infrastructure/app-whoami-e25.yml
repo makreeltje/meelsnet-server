@@ -1,0 +1,25 @@
+# TEMPORARY test route (homelab-cluster checklist 2.5): old Traefik -> cluster Traefik.
+# Remove after the source IP test.
+http:
+  routers:
+    whoami-e25-rtr:
+      rule: 'Host(`whoami-e25.{{env "DOMAINNAME_2"}}`)'
+      entryPoints:
+        - websecure
+      middlewares:
+        - chain-local-only
+      service: whoami-e25-svc
+      tls:
+        certResolver: dns-cloudflare
+  services:
+    whoami-e25-svc:
+      loadBalancer:
+        passHostHeader: true
+        serversTransport: "k8s-cluster"
+        servers:
+          - url: 'https://192.168.2.240'
+  serversTransports:
+    k8s-cluster:
+      # The cluster Traefik serves its wildcard certificate for the internal zone: check it
+      # against this name (used as SNI) instead of skipping verification.
+      serverName: 'cluster.int.{{env "DOMAINNAME_2"}}'
