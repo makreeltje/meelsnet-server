@@ -1,0 +1,16 @@
+# The Traefik in the Kubernetes cluster (repo homelab-cluster), shared by every app that has moved.
+# A moved app keeps its router and chain in its own file and only points to "k8s-cluster-svc".
+http:
+  services:
+    k8s-cluster-svc:
+      loadBalancer:
+        # The cluster Traefik picks the app by the original hostname.
+        passHostHeader: true
+        serversTransport: k8s-cluster
+        servers:
+          - url: 'https://192.168.2.240'
+  serversTransports:
+    k8s-cluster:
+      # Any name under the wildcard certificate of the cluster Traefik; without it the
+      # certificate would be checked against the IP address and refused.
+      serverName: 'k8s.int.{{env "DOMAINNAME_2"}}'
