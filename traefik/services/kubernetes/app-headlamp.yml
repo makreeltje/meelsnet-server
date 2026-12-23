@@ -1,0 +1,11 @@
+http:
+  routers:
+    headlamp-rtr:
+      rule: 'Host(`headlamp.int.{{env "DOMAINNAME_2"}}`)'
+      entryPoints:
+        - websecure
+      middlewares:
+        - chain-local-only
+      service: k8s-cluster-svc # runs in Kubernetes, see services/kubernetes/k8s-cluster.yml
+      tls:
+        certResolver: dns-cloudflare
