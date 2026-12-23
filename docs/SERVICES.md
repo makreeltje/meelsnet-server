@@ -117,7 +117,7 @@ Foto's, documenten, automatisering, back-up en losse tools. Entrypoint: `lxc/pro
 | `backrest` | Back-ups (restic) | 9898 (LXC-IP) | `backup.`INT | local-only |
 | `budget-tracker` | Budget-app (eigen image) | 8090 | `budget.`INT | local-only |
 | `budget-tracker-demo` | Demo-instantie | 8091 | `budget-demo.`D2 | local-only |
-| `spoolman` | Filament-beheer | 8001 | `spoolman.`INT | local-only |
+| `spoolman` | Filament-beheer (route wijst naar het Kubernetes-cluster; container gestopt, blijft voorlopig als terugval) | 8001 | `spoolman.`INT | local-only |
 | `prints-portal-2` | Printportaal (eigen image) | 8004 (LXC-IP) | `printer.`D2, `printer-2.`D2 | no-auth |
 | `convertx` | Bestandsconversie | 3000 (LXC-IP) | `convert.`INT | local-only |
 | `it-tools` | IT-Tools (route wijst naar het Kubernetes-cluster; container blijft voorlopig als terugval) | 8082 | `it-tools.`INT | local-only |
