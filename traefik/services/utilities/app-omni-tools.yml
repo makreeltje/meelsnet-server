@@ -6,11 +6,6 @@ http:
         - websecure
       middlewares:
         - chain-local-only
-      service: omni-tools-svc
+      service: k8s-cluster-svc # moved to Kubernetes, see services/kubernetes/k8s-cluster.yml
       tls:
         certResolver: dns-cloudflare
-  services:
-    omni-tools-svc:
-      loadBalancer:
-        servers:
-          - url: 'http://{{env "LXC_PRODUCTIVITY_IP"}}:8083'
