@@ -6,11 +6,6 @@ http:
         - websecure
       middlewares:
         - chain-local-only
-      service: convertx-svc
+      service: k8s-cluster-svc # moved to Kubernetes, see services/kubernetes/k8s-cluster.yml
       tls:
         certResolver: dns-cloudflare
-  services:
-    convertx-svc:
-      loadBalancer:
-        servers:
-          - url: 'http://{{env "LXC_PRODUCTIVITY_IP"}}:3000'
