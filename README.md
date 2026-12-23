@@ -37,7 +37,7 @@ Onderstaande plaat is gebaseerd op de actuele Proxmox/LXC- en Docker-structuur d
 │   ├── network/                   # UniFi OS Server (Pi-hole staat uit)
 │   ├── monitoring/                # Prometheus, Grafana, Loki, Alertmanager, exporters,
 │   │                              #   plus cAdvisor en Alloy (draaien op elke LXC)
-│   ├── utilities/                 # Losse tools (Portainer, IT-Tools, Spoolman, ...),
+│   ├── utilities/                 # Losse tools (Portainer, Prints Portal, ...),
 │   │                              #   verspreid geïncluded over meerdere LXC's
 │   ├── archive/                   # Uitgeschakelde services (door Renovate genegeerd)
 │   └── game-servers/              # Niet geïncludet (door Renovate genegeerd)
