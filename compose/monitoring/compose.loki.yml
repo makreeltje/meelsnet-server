@@ -12,6 +12,7 @@ services:
     volumes:
       - $CONF_DIR/loki/config:/mnt/config
       - $CONF_DIR/loki/data:/loki
+      - ./rules/gitops-listener.yml:/loki/rules/fake/gitops-listener.yml:ro
     ports:
       - $LXC_IP:3100:3100
     healthcheck:
