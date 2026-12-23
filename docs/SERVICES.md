@@ -157,7 +157,7 @@ Netwerkbeheer. Entrypoint: `lxc/network/compose.yml`.
 
 ## LXC 106 — monitoring (10.10.0.60)
 
-Metrics, dashboards, logs en alerts. Entrypoint: `lxc/monitoring/compose.yml`. De hostnames wijzen naar de nieuwe monitoring in Kubernetes; deze LXC draait nog ongeveer een week mee en stopt dan (`homelab-cluster`, `docs/monitoring.md` §8).
+Metrics, dashboards, logs en alerts. Entrypoint: `lxc/monitoring/compose.yml`. **Gestopt op 2026-12-23**; alles draait nu in Kubernetes. De LXC staat nog een week uit als terugvaloptie en wordt niet meer uitgerold; daarna verdwijnt dit deel uit de repo (`homelab-cluster`, `docs/monitoring.md` §8).
 
 | Container | Rol | Poorten (host) | Hostname | Chain |
 |---|---|---|---|---|

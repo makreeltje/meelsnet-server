@@ -67,11 +67,6 @@ configs:
       }
 
       loki.write "default" {
-        // De oude Loki op LXC 106, tot die stopt.
-        endpoint {
-          url = "http://10.10.0.60:3100/loki/api/v1/push"
-        }
-
         // Loki in het Kubernetes-cluster.
         endpoint {
           url = "https://" + sys.env("LOKI_HOST") + "/loki/api/v1/push"

@@ -83,7 +83,7 @@ Onderstaande plaat is gebaseerd op de actuele Proxmox/LXC- en Docker-structuur d
 | 103 | home | 10.10.0.30 | Home Assistant, MQTT, Frigate, domotica |
 | 104 | productivity | 10.10.0.40 | Foto's, documenten, automatisering, back-up, tools |
 | 105 | network | 10.10.0.50 | UniFi |
-| 106 | monitoring | 10.10.0.60 | Metrics, logs, alerts, exporters |
+| 106 | monitoring | 10.10.0.60 | Gestopt op 2026-12-23, verhuisd naar Kubernetes |
 
 Per service en hostname: zie [docs/SERVICES.md](docs/SERVICES.md). Er is geen aparte "utilities" LXC meer (was CT 107, opgegaan in productivity).
 
