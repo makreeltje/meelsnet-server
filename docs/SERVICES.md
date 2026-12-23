@@ -117,11 +117,7 @@ Foto's, documenten, automatisering, back-up en losse tools. Entrypoint: `lxc/pro
 | `backrest` | Back-ups (restic) | 9898 (LXC-IP) | `backup.`INT | local-only |
 | `budget-tracker` | Budget-app (eigen image) | 8090 | `budget.`INT | local-only |
 | `budget-tracker-demo` | Demo-instantie | 8091 | `budget-demo.`D2 | local-only |
-| `spoolman` | Filament-beheer (route wijst naar het Kubernetes-cluster; container gestopt, blijft voorlopig als terugval) | 8001 | `spoolman.`INT | local-only |
 | `prints-portal-2` | Printportaal (eigen image) | 8004 (LXC-IP) | `printer.`D2, `printer-2.`D2 | no-auth |
-| `convertx` | Bestandsconversie (route wijst naar het Kubernetes-cluster; container blijft voorlopig als terugval) | 3000 (LXC-IP) | `convert.`INT | local-only |
-| `it-tools` | IT-Tools (route wijst naar het Kubernetes-cluster; container blijft voorlopig als terugval) | 8082 | `it-tools.`INT | local-only |
-| `omni-tools` | Omni-Tools (route wijst naar het Kubernetes-cluster; container blijft voorlopig als terugval) | 8083 | `tools.`INT | local-only |
 | `cadvisor`, `alloy`, `portainer-agent` | standaardcontainers | | | |
 
 **Afhankelijkheden en paden**
@@ -131,6 +127,17 @@ Foto's, documenten, automatisering, back-up en losse tools. Entrypoint: `lxc/pro
 - **Nextcloud: weer ingeschakeld op gepatchte PHP (php2shell).** `nextcloud:35.0.2` draait PHP 8.5.12, de gepatchte versie; controleer na een deploy met `docker exec nextcloud php -v`. Gebruikt PostgreSQL en Redis op infra. De Traefik-route (`traefik/services/productivity/app-nextcloud.yml`, poort 8081) was al actief.
 - `nextcloud-cron` deelt image en volumes met `nextcloud` en draait `/cron.sh`; Renovate groepeert beide ("Nextcloud Stack") zodat de versies gelijk blijven. De achtergrondmodus staat al op `cron`.
 - Uitgeschakeld (include uitgecommentarieerd): **Firefly III** en **DocuSeal** (uitgezet 2026-12-03; data blijft staan in `/root/docker/appdata/docuseal/data`, zie [Niet-actieve onderdelen](#niet-actieve-onderdelen-in-de-repo)).
+
+## Verhuisd naar Kubernetes
+
+Deze apps draaien in het k3s-cluster (repo `homelab-cluster`). Alleen hun route staat nog hier: die gaat via `k8s-cluster-svc` (`traefik/services/kubernetes/k8s-cluster.yml`) naar de Traefik in het cluster. De oude data staat nog in `appdata` op de oude LXC.
+
+| App | Hostname | Chain | Kwam van |
+|---|---|---|---|
+| `spoolman` | `spoolman.`INT | local-only | LXC 104 |
+| `convertx` | `convert.`INT | local-only | LXC 104 |
+| `it-tools` | `it-tools.`INT | local-only | LXC 104 |
+| `omni-tools` | `tools.`INT | local-only | LXC 104 |
 
 ## LXC 105 — network (10.10.0.50)
 

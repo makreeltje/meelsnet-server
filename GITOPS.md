@@ -51,7 +51,7 @@ De mapping wordt **dynamisch afgeleid** uit de `include:` regels in elke `lxc/<n
 | `traefik/**` | geen LXC-deploy; synct naar infra (101), zie "Traefik-regels" | |
 | `compose/fragments/*` | **ALLE** | shared dependency |
 
-Er is geen aparte "utilities" LXC (meer) — die is opgegaan in productivity (CT 104). De losse tools in `compose/utilities/` (Portainer, IT-Tools, Spoolman, etc.) draaien nu verspreid over de LXC's die ze nodig hebben; zie `LXC_ENTRIES` in `gitops-controller.sh` voor de huidige lijst van LXC's.
+Er is geen aparte "utilities" LXC (meer) — die is opgegaan in productivity (CT 104). De losse tools in `compose/utilities/` (Portainer, Prints Portal, etc.) draaien nu verspreid over de LXC's die ze nodig hebben; zie `LXC_ENTRIES` in `gitops-controller.sh` voor de huidige lijst van LXC's.
 
 ### Traefik-regels
 
