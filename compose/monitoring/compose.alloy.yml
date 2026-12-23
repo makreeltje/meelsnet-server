@@ -1,3 +1,5 @@
+# Alloy: containerlogs van deze LXC naar Loki. De config staat hieronder in dit bestand;
+# een `$` in de config wordt hier als `$$` geschreven.
 services:
   alloy:
     extends:
@@ -9,8 +11,18 @@ services:
     user: $PUID:$PGID
     environment:
       ALLOY_HOST_LABEL: $HOSTNAME
+      # Met een standaardwaarde: ontbreken ze in de .env, dan start de rest van de LXC gewoon
+      # en werkt alleen het versturen naar het cluster niet.
+      LOKI_HOST: ${LOKI_HOST:-loki.invalid}
+      LOKI_PASSWORD: ${LOKI_PASSWORD:-}
+    # Rechtstreeks naar de cluster-Traefik (zelfde adres als traefik/services/kubernetes/k8s-cluster.yml),
+    # zodat logs ook binnenkomen als Pi-hole of de Traefik op infra uitvalt.
+    extra_hosts:
+      - "${LOKI_HOST:-loki.invalid}:192.168.2.240"
+    configs:
+      - source: alloy-config
+        target: /etc/alloy/config.alloy
     volumes:
-      - $CONF_DIR/alloy/config:/etc/alloy
       - $CONF_DIR/alloy/data:/var/lib/alloy/data
       - /var/run/docker.sock:/var/run/docker.sock:ro
     healthcheck:
@@ -19,3 +31,54 @@ services:
       timeout: 5s
       retries: 3
       start_period: 20s
+
+configs:
+  alloy-config:
+    content: |
+      discovery.docker "containers" {
+        host = "unix:///var/run/docker.sock"
+      }
+
+      discovery.relabel "containers" {
+        targets = discovery.docker.containers.targets
+
+        rule {
+          source_labels = ["__meta_docker_container_name"]
+          regex         = "^/(.*)$$"
+          target_label  = "container"
+        }
+
+        rule {
+          source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+          target_label  = "compose_service"
+        }
+
+        rule {
+          source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
+          target_label  = "compose_project"
+        }
+      }
+
+      loki.source.docker "containers" {
+        host       = "unix:///var/run/docker.sock"
+        targets    = discovery.relabel.containers.output
+        labels     = {host = sys.env("ALLOY_HOST_LABEL")}
+        forward_to = [loki.write.default.receiver]
+      }
+
+      loki.write "default" {
+        // De oude Loki op LXC 106, tot die stopt.
+        endpoint {
+          url = "http://10.10.0.60:3100/loki/api/v1/push"
+        }
+
+        // Loki in het Kubernetes-cluster.
+        endpoint {
+          url = "https://" + sys.env("LOKI_HOST") + "/loki/api/v1/push"
+
+          basic_auth {
+            username = "alloy"
+            password = sys.env("LOKI_PASSWORD")
+          }
+        }
+      }
