@@ -115,10 +115,9 @@
 <text x="74" y="764" class="serviceMuted">Backrest</text>
 <text x="74" y="782" class="serviceMuted">n8n</text>
 <text x="326" y="728" class="service">Budget tracker</text>
-<text x="326" y="746" class="service">Spoolman</text>
-<text x="326" y="764" class="serviceMuted">IT-Tools</text>
-<text x="326" y="782" class="serviceMuted">ConvertX</text>
-<text x="74" y="796" class="footer">+ 5 more</text>
+<text x="326" y="746" class="service">Nextcloud</text>
+<text x="326" y="764" class="serviceMuted">Prints Portal</text>
+<text x="74" y="796" class="footer">+ 3 more</text>
 </g><g>
 <rect x="590" y="602" width="504" height="212" rx="22" fill="url(#panel)" stroke="#d0d7de" stroke-width="2.0" filter="url(#shadow)"/>
 <path d="M 612 602 H 1072 Q 1094 602 1094 624 V 656 H 590 V 624 Q 590 602 612 602 Z" fill="#dbeafe" stroke="#3b82f6" stroke-width="0"/>
