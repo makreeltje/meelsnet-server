@@ -138,6 +138,9 @@ Deze apps draaien in het k3s-cluster (repo `homelab-cluster`). Alleen hun route 
 | `convertx` | `convert.`INT | local-only | LXC 104 |
 | `it-tools` | `it-tools.`INT | local-only | LXC 104 |
 | `omni-tools` | `tools.`INT | local-only | LXC 104 |
+| `grafana` | `grafana.`INT | local-only | LXC 106 |
+| `prometheus` | `prometheus.`INT | local-only | LXC 106 |
+| `alertmanager` | `alertmanager.`INT | local-only | LXC 106 |
 
 ## LXC 105 — network (10.10.0.50)
 
@@ -154,14 +157,14 @@ Netwerkbeheer. Entrypoint: `lxc/network/compose.yml`.
 
 ## LXC 106 — monitoring (10.10.0.60)
 
-Metrics, dashboards, logs en alerts. Entrypoint: `lxc/monitoring/compose.yml`.
+Metrics, dashboards, logs en alerts. Entrypoint: `lxc/monitoring/compose.yml`. De hostnames wijzen naar de nieuwe monitoring in Kubernetes; deze LXC draait nog ongeveer een week mee en stopt dan (`homelab-cluster`, `docs/monitoring.md` §8).
 
 | Container | Rol | Poorten (host) | Hostname | Chain |
 |---|---|---|---|---|
-| `prometheus` | Metrics (retentie op grootte, 25 GB) | 9090 (LXC-IP) | `prometheus.`INT | local-only |
-| `grafana` | Dashboards | 3000 | `grafana.`INT | local-only |
+| `prometheus` | Metrics (retentie op grootte, 25 GB) | 9090 (LXC-IP) | — (verhuisd) | — |
+| `grafana` | Dashboards | 3000 | — (verhuisd) | — |
 | `loki` | Logs | 3100 (LXC-IP) | geen route | — |
-| `alertmanager` | Alerts | 9093 (LXC-IP) | `alertmanager.`INT | local-only |
+| `alertmanager` | Alerts | 9093 (LXC-IP) | — (verhuisd) | — |
 | `node-exporter` | Host-metrics van deze LXC | 9100 (LXC-IP) | — | — |
 | `sonarr-exporter`, `radarr-exporter`, `prowlarr-exporter`, `sabnzbd-exporter` | Exportarr (poorten 9707, 9708, 9710, 9711) | LXC-IP | — | — |
 | `mosquitto-exporter` | Scrapet Mosquitto op LXC 103 | 9234 (LXC-IP) | — | — |
