@@ -122,7 +122,6 @@ Foto's, documenten, automatisering, back-up en losse tools. Entrypoint: `lxc/pro
 | `convertx` | Bestandsconversie | 3000 (LXC-IP) | `convert.`INT | local-only |
 | `it-tools` | IT-Tools (route wijst naar het Kubernetes-cluster; container blijft voorlopig als terugval) | 8082 | `it-tools.`INT | local-only |
 | `omni-tools` | Omni-Tools | 8083 | `tools.`INT | local-only |
-| `chromium` | Headless Chromium (browserless) | 3001 | geen route | — |
 | `cadvisor`, `alloy`, `portainer-agent` | standaardcontainers | | | |
 
 **Afhankelijkheden en paden**
