@@ -1,0 +1,13 @@
+# GitHub tells Argo CD about a push. Public, but only this path; GitHub signs every message and
+# Argo CD checks that. The pages of Argo CD stay internal (app-argocd.yml).
+http:
+  routers:
+    argocd-webhook-rtr:
+      rule: 'Host(`gitops.{{env "DOMAINNAME_2"}}`) && Path(`/api/webhook`) && Method(`POST`)'
+      entryPoints:
+        - websecure
+      middlewares:
+        - chain-no-auth
+      service: k8s-cluster-svc # runs in Kubernetes, see services/kubernetes/k8s-cluster.yml
+      tls:
+        certResolver: dns-cloudflare
