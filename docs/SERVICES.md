@@ -142,6 +142,7 @@ Deze apps draaien in het k3s-cluster (repo `homelab-cluster`). Alleen hun route 
 | `prometheus` | `prometheus.`INT | local-only | LXC 106 |
 | `alertmanager` | `alertmanager.`INT | local-only | LXC 106 |
 | `argocd` | `argocd.`INT | local-only | nieuw in het cluster |
+| `argocd-webhook` | `gitops.`D2, alleen `POST /api/webhook` | no-auth | nieuw in het cluster (webhook van GitHub, ondertekend met HMAC) |
 | `headlamp` | `headlamp.`INT | local-only | nieuw in het cluster |
 
 ## LXC 105 — network (10.10.0.50)
