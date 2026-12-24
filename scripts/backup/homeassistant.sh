@@ -5,6 +5,8 @@ CT_ID=103
 HA_BACKUPS="/root/docker/appdata/homeassistant/config/backups"
 DST="/mnt/backups/app-data/homeassistant"
 RETENTION_DAYS=1
+SETTLE_MINUTES=3
+MAX_AGE_MINUTES=1800 # 30 uur: ouder betekent dat Home Assistant geen backup meer maakt
 
 source /etc/default/backup-scripts
 HC_URL="${HC_HOMEASSISTANT:-}"
@@ -23,21 +25,30 @@ fail() {
 
 hc_ping "/start"
 
-# Zoek nieuwste HA backup .tar
-LATEST=$(pct exec "$CT_ID" -- bash -c "ls -t '${HA_BACKUPS}'/*.tar 2>/dev/null | head -1") \
-    || fail "Geen HA backups gevonden in ${HA_BACKUPS}"
+# Home Assistant schrijft minuten lang aan een backup. Neem daarom de nieuwste die al
+# SETTLE_MINUTES niet meer verandert, kopieer naar een tijdelijke naam en controleer of de
+# kopie tot het einde leesbaar is. Pas daarna krijgt hij zijn echte naam en gaan oude weg.
+FILENAME=$(pct exec "$CT_ID" -- bash -s -- "$HA_BACKUPS" "$DST" "$RETENTION_DAYS" "$SETTLE_MINUTES" "$MAX_AGE_MINUTES" <<'EOF'
+set -euo pipefail
+src=$1 dst=$2 retention=$3 settle=$4 max_age=$5
 
-[[ -z "$LATEST" ]] && fail "Geen HA backups gevonden in ${HA_BACKUPS}"
+latest=$(find "$src" -maxdepth 1 -type f -name '*.tar' -mmin "+$settle" -mmin "-$max_age" -printf '%T@ %f\n' \
+    | sort -n | tail -n 1 | cut -d' ' -f2-)
+if [[ -z "$latest" ]]; then
+    echo "geen voltooide HA backup van de laatste $((max_age / 60)) uur in $src" >&2
+    exit 1
+fi
 
-FILENAME=$(basename "$LATEST")
-
-logger -t backup-homeassistant "Kopieer HA backup: $FILENAME"
-pct exec "$CT_ID" -- bash -c "
-    set -e
-    mkdir -p '${DST}'
-    cp '${LATEST}' '${DST}/${FILENAME}'
-    find '${DST}' -name '*.tar' -mtime +${RETENTION_DAYS} -delete
-" || fail "Kopiëren HA backup mislukt"
+mkdir -p "$dst"
+part="$dst/.$latest.part"
+trap 'rm -f "$part"' EXIT
+cp "$src/$latest" "$part"
+tar -tf "$part" > /dev/null
+mv "$part" "$dst/$latest"
+find "$dst" -name '*.tar' -mtime "+$retention" -delete
+echo "$latest"
+EOF
+) || fail "Kopiëren of controleren van de HA backup mislukt"
 
 hc_ping
 logger -t backup-homeassistant "Home Assistant backup completed: $FILENAME"
