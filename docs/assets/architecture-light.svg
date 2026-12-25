@@ -111,12 +111,11 @@
 <text x="74" y="680" class="specs">2 vCPU · 2 GB RAM</text>
 <text x="74" y="700" class="meta">Persoonlijke apps, documents, storage en finance</text>
 <text x="74" y="728" class="service">Immich</text>
-<text x="74" y="746" class="service">Paperless</text>
-<text x="74" y="764" class="serviceMuted">Backrest</text>
-<text x="74" y="782" class="serviceMuted">n8n</text>
-<text x="326" y="728" class="service">Budget tracker</text>
-<text x="326" y="746" class="service">Nextcloud</text>
-<text x="326" y="764" class="serviceMuted">Prints Portal</text>
+<text x="74" y="746" class="service">Backrest</text>
+<text x="74" y="764" class="serviceMuted">n8n</text>
+<text x="74" y="782" class="serviceMuted">Budget tracker</text>
+<text x="326" y="728" class="service">Nextcloud</text>
+<text x="326" y="746" class="service">Prints Portal</text>
 <text x="74" y="796" class="footer">+ 3 more</text>
 </g><g>
 <rect x="590" y="602" width="504" height="212" rx="22" fill="url(#panel)" stroke="#d0d7de" stroke-width="2.0" filter="url(#shadow)"/>
