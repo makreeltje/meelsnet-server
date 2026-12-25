@@ -83,7 +83,6 @@
       "accent": "blue",
       "services": [
         "Immich",
-        "Paperless",
         "Backrest",
         "n8n",
         "Budget tracker",
