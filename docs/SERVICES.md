@@ -137,7 +137,7 @@ Deze apps draaien in het k3s-cluster (repo `homelab-cluster`). Alleen hun route 
 | `convertx` | `convert.`INT | local-only | LXC 104 |
 | `it-tools` | `it-tools.`INT | local-only | LXC 104 |
 | `omni-tools` | `tools.`INT | local-only | LXC 104 |
-| `paperless` | `paperless.`D1 | no-auth (eigen OIDC-login) | LXC 104 |
+| `paperless` | `paperless.`INT | local-only (eigen OIDC-login) | LXC 104 |
 | `grafana` | `grafana.`INT | local-only | LXC 106 |
 | `prometheus` | `prometheus.`INT | local-only | LXC 106 |
 | `alertmanager` | `alertmanager.`INT | local-only | LXC 106 |

@@ -1,11 +1,11 @@
 http:
   routers:
     paperless-rtr:
-      rule: 'Host(`paperless.{{env "DOMAINNAME_1"}}`)'
+      rule: 'Host(`paperless.int.{{env "DOMAINNAME_2"}}`)'
       entryPoints:
         - websecure
       middlewares:
-        - chain-no-auth
+        - chain-local-only
       service: k8s-cluster-svc # moved to Kubernetes, see services/kubernetes/k8s-cluster.yml
       tls:
         certResolver: dns-cloudflare
