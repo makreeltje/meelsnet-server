@@ -116,12 +116,11 @@ Foto's, documenten, automatisering, back-up en losse tools. Entrypoint: `lxc/pro
 | `backrest` | Back-ups (restic) | 9898 (LXC-IP) | `backup.`INT | local-only |
 | `budget-tracker` | Budget-app (eigen image) | 8090 | `budget.`INT | local-only |
 | `budget-tracker-demo` | Demo-instantie | 8091 | `budget-demo.`D2 | local-only |
-| `prints-portal-2` | Printportaal (eigen image) | 8004 (LXC-IP) | `printer.`D2, `printer-2.`D2 | no-auth |
 | `cadvisor`, `alloy`, `portainer-agent` | standaardcontainers | | | |
 
 **Afhankelijkheden en paden**
 - `n8n`, `budget-tracker` en `budget-tracker-demo` gebruiken PostgreSQL op infra (`LXC_INFRA_IP:5432`); `budget-tracker` en de demo hebben elk een eigen database en rol. `immich` gebruikt via een env-file eveneens de gedeelde PostgreSQL (Immich-variant op infra).
-- Opslag: Immich-bibliotheek op `/mnt/photos/library`; `n8n` mount `/mnt/archive/ChronicleCore`; `prints-portal-2` leest uit `/mnt/cloud`.
+- Opslag: Immich-bibliotheek op `/mnt/photos/library`; `n8n` mount `/mnt/archive/ChronicleCore`.
 - `backrest` mount `/root/docker` (alle compose en appdata) en `/mnt/backups`; zie [Back-up en restore](OPERATIONS.md#back-up-en-restore).
 - **Nextcloud: weer ingeschakeld op gepatchte PHP (php2shell).** `nextcloud:35.0.2` draait PHP 8.5.12, de gepatchte versie; controleer na een deploy met `docker exec nextcloud php -v`. Gebruikt PostgreSQL en Redis op infra. De Traefik-route (`traefik/services/productivity/app-nextcloud.yml`, poort 8081) was al actief.
 - `nextcloud-cron` deelt image en volumes met `nextcloud` en draait `/cron.sh`; Renovate groepeert beide ("Nextcloud Stack") zodat de versies gelijk blijven. De achtergrondmodus staat al op `cron`.
@@ -184,7 +183,7 @@ Metrics, dashboards, logs en alerts. Entrypoint: `lxc/monitoring/compose.yml`. *
 | `compose/media-server/compose.pinchflat.yml` | Uitgecommentarieerd in `lxc/media`; route in `traefik/inactive/`. |
 | `compose/productivity/compose.firefly.yml` | Uitgecommentarieerd in `lxc/productivity`. |
 | `compose/productivity/compose.docuseal.yml` | Uitgecommentarieerd in `lxc/productivity` (uitgezet 2026-12-03, niet meer in gebruik). Route `traefik/services/productivity/app-docuseal.yml` is volledig uitgecommentarieerd. Data (SQLite en uploads) staat nog in `/root/docker/appdata/docuseal/data`; verwijderen vraagt aparte beslissing. |
-| `compose/utilities/compose.prints-portal.yml` | Niet geïncludet; `prints-portal-2` is de actieve variant. |
+| `compose/utilities/compose.prints-portal.yml` | Niet geïncludet (de oude versie). De huidige `prints-portal` draait in Kubernetes (repo `homelab-cluster`). |
 | `traefik/inactive/` | Routes voor Firefly III en Pinchflat, uitgecommentarieerd. |
 
 ## Documentatie actueel houden
