@@ -12,7 +12,6 @@ include:
   # Uitgezet 2026-12-03 op verzoek van Rick (niet in gebruik). Data blijft staan in appdata/docuseal/data.
   # - compose/productivity/compose.docuseal.yml
   - compose/productivity/compose.budget-tracker.yml
-  - compose/utilities/compose.prints-portal-2.yml
   - compose/monitoring/compose.cadvisor.yml
   - compose/monitoring/compose.alloy.yml
   - compose/utilities/compose.portainer-agent.yml
