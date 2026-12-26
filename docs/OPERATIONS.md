@@ -17,11 +17,12 @@ De repo is de bron van waarheid; wijzigingen op een server worden door de GitOps
 | Wat | Mechanisme | Waar |
 |---|---|---|
 | PostgreSQL (alle databases) en MariaDB | `scripts/backup/postgres.sh`, `mariadb.sh` op de Proxmox-host (dumps uit LXC 101) | `/mnt/pve/data/backups/databases/{postgres,mariadb}/<datum>_<db>.sql`, lokaal 1 dag bewaard |
-| Paperless | `scripts/backup/paperless.sh` (document_exporter) | `/mnt/backups/app-data/paperless/export` (binnen LXC 104) |
 | Home Assistant, Frigate | `scripts/backup/homeassistant.sh`, `frigate.sh` | `/mnt/backups/app-data/{homeassistant,frigate}`, 1 dag lokaal |
 | Immich-bibliotheek | `scripts/backup/immich.sh` (bestandskopie) | `/mnt/pve/data/backups/app-data/immich/library` |
 | Nextcloud | `scripts/backup/nextcloud.sh` | `/mnt/pve/data/backups/app-data/nextcloud` |
 | Alle appdata + compose van LXC 104, plus `/mnt/backups` | Backrest (restic) in `backrest`, naar Azure Blob | Plannen en retentie in de Backrest-UI (`backup.`$DOMAINNAME_2); de databasedumps gaan met het plan *databases* mee (keep-last-3 snapshots, volgens de scriptcommentaar) |
+
+**Paperless** draait sinds #1467 in het Kubernetes-cluster, niet meer op LXC 104. Er is geen back-upscript voor in deze repo; de back-up hoort bij de cluster-configuratie (`homelab-cluster`). Het oude `scripts/backup/paperless.sh` (document_exporter in de LXC-container) is verwijderd. Eventuele cronregel en `HC_PAPERLESS` op de Proxmox-host kunnen weg.
 
 Alle scripts melden start/succes/fout aan healthchecks.io als de bijbehorende `HC_*`-variabele in `/etc/default/backup-scripts` op de Proxmox-host staat; zonder variabele draait de back-up gewoon zonder ping. Fouten komen in de journal: `journalctl -t backup-<naam> -p err`.
 
@@ -51,6 +52,6 @@ Dit staat op de Proxmox-host of in de LXC's en wordt **niet** door GitOps beheer
 | `.env` en `secrets/` per LXC | elke LXC | Zie boven |
 | Cloudflare DNS en tokens | Cloudflare | DNS-challenge voor wildcard-certificaten |
 | Authentik-configuratie (applicaties, providers, flows) | Authentik-UI | Zit in de database, niet in de repo |
-| Prometheus-, Alertmanager- en Loki-configuratie | `appdata/` op LXC 106 | Niet in de repo |
+| Prometheus-, Alertmanager- en Loki-configuratie | Kubernetes-cluster (`homelab-cluster`) | Niet in deze repo |
 | smartctl-exporter | Proxmox-host (`:9633`) | Gescrapet door Prometheus |
 | `guides/` en `CLAUDE.md` | infra-LXC | Staan in `.gitignore`, niet in de repo |
