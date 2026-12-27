@@ -43,7 +43,7 @@ Ingress, authenticatie en gedeelde datastores. Entrypoint: `lxc/infra/compose.ym
 
 **Afhankelijkheden**
 - `authentik` en `authentik-worker` → `postgres` + `redis` (via compose-netwerk, `depends_on` healthy). Server en worker moeten dezelfde versie hebben; Renovate groepeert ze daarom ("Authentik Stack").
-- `postgres` bedient andere LXC's: databases voor authentik, immich, n8n en nextcloud (paperless en budget-tracker zijn verhuisd; hun oude databases blijven nog even staan). `redis` wordt gebruikt door authentik en tracearr (db 7).
+- `postgres` bedient andere LXC's: databases voor authentik, immich en nextcloud (paperless, budget-tracker en n8n zijn verhuisd; hun oude databases blijven nog even staan). `redis` wordt gebruikt door authentik en tracearr (db 7).
 - Traefik-secrets via Docker secrets uit `/root/docker/secrets/` (`cf_dns_api_token`, `basic_auth_credentials`).
 - De Traefik-regels uit `traefik/` worden door de GitOps-controller naar `/root/docker/appdata/traefik3/rules/meelsnet` op deze LXC gesynct; Traefik herlaadt zelf.
 - Routes die op infra staan maar naar elders wijzen: `gitops.`D1 → Proxmox-host:9000 (webhook, `chain-no-auth`, authenticatie via HMAC) en `paperclip.`D2 (`chain-authentik`; alleen `/api` en `/mcp` op `chain-no-auth`) plus `paperclip.`INT (`local-only`). Zonder Docker-container op infra, alle `local-only` onder INT: `proxmox.`INT (Proxmox-UI, https:8006 met `insecureSkipVerify` alleen voor die service), `proxmenux.`INT (Proxmox-host:8008), `3dprinter.`INT (3D-printer) en `router.`INT (KPN-router).
@@ -112,13 +112,12 @@ Foto's, documenten, automatisering, back-up en losse tools. Entrypoint: `lxc/pro
 | `immich-machine-learning` | Immich ML | — | — | — |
 | `nextcloud` | Bestanden en samenwerking | 8081 (LXC-IP) | `cloud.`D1, `cloud.`D2 | nextcloud |
 | `nextcloud-cron` | Nextcloud achtergrondtaken (`cron.php` elke 5 min, zelfde image als `nextcloud`) | — | — | — |
-| `n8n` | Workflows | 5678 (LXC-IP) | `n8n.`INT | local-only (eigen login) |
 | `backrest` | Back-ups (restic) | 9898 (LXC-IP) | `backup.`INT | local-only |
 | `cadvisor`, `alloy`, `portainer-agent` | standaardcontainers | | | |
 
 **Afhankelijkheden en paden**
-- `n8n` gebruikt PostgreSQL op infra (`LXC_INFRA_IP:5432`). `immich` gebruikt via een env-file eveneens de gedeelde PostgreSQL (Immich-variant op infra).
-- Opslag: Immich-bibliotheek op `/mnt/photos/library`; `n8n` mount `/mnt/archive/ChronicleCore`.
+- `immich` gebruikt via een env-file de gedeelde PostgreSQL (Immich-variant op infra).
+- Opslag: Immich-bibliotheek op `/mnt/photos/library`.
 - `backrest` mount `/root/docker` (alle compose en appdata) en `/mnt/backups`; zie [Back-up en restore](OPERATIONS.md#back-up-en-restore).
 - **Nextcloud: weer ingeschakeld op gepatchte PHP (php2shell).** `nextcloud:35.0.2` draait PHP 8.5.12, de gepatchte versie; controleer na een deploy met `docker exec nextcloud php -v`. Gebruikt PostgreSQL en Redis op infra. De Traefik-route (`traefik/services/productivity/app-nextcloud.yml`, poort 8081) was al actief.
 - `nextcloud-cron` deelt image en volumes met `nextcloud` en draait `/cron.sh`; Renovate groepeert beide ("Nextcloud Stack") zodat de versies gelijk blijven. De achtergrondmodus staat al op `cron`.
@@ -136,6 +135,7 @@ Deze apps draaien in het k3s-cluster (repo `homelab-cluster`). Alleen hun route 
 | `omni-tools` | `tools.`INT | local-only | LXC 104 |
 | `paperless` | `paperless.`INT | local-only (eigen OIDC-login) | LXC 104 |
 | `budget-tracker` | `budget.`INT | local-only (eigen OIDC-login) | LXC 104 |
+| `n8n` | `n8n.`INT | local-only (eigen login) | LXC 104 |
 | `prints-portal` | `printer.`D2 | no-auth (eigen OIDC-login en deel-links) | LXC 104 |
 | `grafana` | `grafana.`INT | local-only | LXC 106 |
 | `prometheus` | `prometheus.`INT | local-only | LXC 106 |
