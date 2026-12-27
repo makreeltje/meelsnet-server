@@ -6,7 +6,6 @@ networks:
 include:
   - compose/productivity/compose.immich.yml
   # - compose/productivity/compose.firefly.yml
-  - compose/productivity/compose.nextcloud.yml
   - compose/productivity/compose.backrest.yml
   # Uitgezet 2026-12-03 op verzoek van Rick (niet in gebruik). Data blijft staan in appdata/docuseal/data.
   # - compose/productivity/compose.docuseal.yml

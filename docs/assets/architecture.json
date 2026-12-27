@@ -83,8 +83,7 @@
       "accent": "blue",
       "services": [
         "Immich",
-        "Backrest",
-        "Nextcloud"
+        "Backrest"
       ],
       "footer": "+ 3 more"
     },
