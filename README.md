@@ -33,7 +33,7 @@ Onderstaande plaat is gebaseerd op de actuele Proxmox/LXC- en Docker-structuur d
 │   ├── database/                  # PostgreSQL, Redis, MariaDB, Adminer
 │   ├── media-server/              # Plex, Jellyfin, Arr-stack, Tracearr, ...
 │   ├── home-automation/           # Home Assistant, Zigbee2MQTT, Frigate, Mosquitto, ...
-│   ├── productivity/              # Immich, Backrest, budget-tracker, ...
+│   ├── productivity/              # Backrest, budget-tracker, ...
 │   ├── network/                   # UniFi OS Server (Pi-hole staat uit)
 │   ├── monitoring/                # Prometheus, Grafana, Loki, Alertmanager, exporters,
 │   │                              #   plus cAdvisor en Alloy (draaien op elke LXC)
@@ -135,7 +135,7 @@ Wijzig nooit configuratie rechtstreeks op een server: de controller overschrijft
 - **Patch en minor**: automerge (PR).
 - **Major**: nooit automerge; labels `major-update` en `needs-review`.
 - **Infra** (`compose/reverse-proxy/**`, `compose/database/**`): nooit automerge, label `infra`.
-- **Groepen** in één PR: Portainer (server + agent), Immich (server + machine-learning), Authentik (server + worker), Arr-stack (minor/patch van Sonarr, Radarr, Prowlarr, Bazarr).
+- **Groepen** in één PR: Portainer (server + agent), Authentik (server + worker), Arr-stack (minor/patch van Sonarr, Radarr, Prowlarr, Bazarr).
 - **Tracearr** (draait DB-migraties bij start): nooit automerge. De **TimescaleDB-image van Tracearr** staat uit voor Renovate: een major-PG- of extensie-update vraagt een handmatige dump/restore of `ALTER EXTENSION UPDATE`.
 - **Eigen apps** (`budget-tracker`, `prints-portal`, `3d-prints-calculator`) en `compose/archive/`, `compose/game-servers/` worden genegeerd.
 - Images zonder versietag (`hyperion`, `pinchflat`) worden via digest (`@sha256`) gepind.

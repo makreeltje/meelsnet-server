@@ -43,7 +43,7 @@ Ingress, authenticatie en gedeelde datastores. Entrypoint: `lxc/infra/compose.ym
 
 **Afhankelijkheden**
 - `authentik` en `authentik-worker` → `postgres` + `redis` (via compose-netwerk, `depends_on` healthy). Server en worker moeten dezelfde versie hebben; Renovate groepeert ze daarom ("Authentik Stack").
-- `postgres` bedient andere LXC's: databases voor authentik en immich (paperless, budget-tracker, n8n en nextcloud zijn verhuisd; hun oude databases blijven nog even staan). `redis` wordt gebruikt door authentik en tracearr (db 7).
+- `postgres` bedient andere LXC's: de database voor authentik (paperless, budget-tracker, n8n, nextcloud en immich zijn verhuisd; hun oude databases blijven nog even staan). `redis` wordt gebruikt door authentik en tracearr (db 7).
 - Traefik-secrets via Docker secrets uit `/root/docker/secrets/` (`cf_dns_api_token`, `basic_auth_credentials`).
 - De Traefik-regels uit `traefik/` worden door de GitOps-controller naar `/root/docker/appdata/traefik3/rules/meelsnet` op deze LXC gesynct; Traefik herlaadt zelf.
 - Routes die op infra staan maar naar elders wijzen: `gitops.`D1 → Proxmox-host:9000 (webhook, `chain-no-auth`, authenticatie via HMAC) en `paperclip.`D2 (`chain-authentik`; alleen `/api` en `/mcp` op `chain-no-auth`) plus `paperclip.`INT (`local-only`). Zonder Docker-container op infra, alle `local-only` onder INT: `proxmox.`INT (Proxmox-UI, https:8006 met `insecureSkipVerify` alleen voor die service), `proxmenux.`INT (Proxmox-host:8008), `3dprinter.`INT (3D-printer) en `router.`INT (KPN-router).
@@ -108,14 +108,10 @@ Foto's, documenten, automatisering, back-up en losse tools. Entrypoint: `lxc/pro
 
 | Container | Rol | Poorten (host) | Hostname(s) | Chain |
 |---|---|---|---|---|
-| `immich` | Foto's | 2283 | `photos.`D2 | no-auth (eigen login) |
-| `immich-machine-learning` | Immich ML | — | — | — |
 | `backrest` | Back-ups (restic) | 9898 (LXC-IP) | `backup.`INT | local-only |
 | `cadvisor`, `alloy`, `portainer-agent` | standaardcontainers | | | |
 
 **Afhankelijkheden en paden**
-- `immich` gebruikt via een env-file de gedeelde PostgreSQL (Immich-variant op infra).
-- Opslag: Immich-bibliotheek op `/mnt/photos/library`.
 - `backrest` mount `/root/docker` (alle compose en appdata) en `/mnt/backups`; zie [Back-up en restore](OPERATIONS.md#back-up-en-restore).
 - Uitgeschakeld (include uitgecommentarieerd): **Firefly III** en **DocuSeal** (uitgezet 2026-12-03; data blijft staan in `/root/docker/appdata/docuseal/data`, zie [Niet-actieve onderdelen](#niet-actieve-onderdelen-in-de-repo)).
 
@@ -133,6 +129,7 @@ Deze apps draaien in het k3s-cluster (repo `homelab-cluster`). Alleen hun route 
 | `budget-tracker` | `budget.`INT | local-only (eigen OIDC-login) | LXC 104 |
 | `n8n` | `n8n.`INT | local-only (eigen login) | LXC 104 |
 | `nextcloud` | `cloud.`D1, `cloud.`D2 | nextcloud (eigen OIDC-login en deel-links) | LXC 104 |
+| `immich` | `photos.`D2 | no-auth (eigen OIDC-login en deel-links) | LXC 104 |
 | `prints-portal` | `printer.`D2 | no-auth (eigen OIDC-login en deel-links) | LXC 104 |
 | `grafana` | `grafana.`INT | local-only | LXC 106 |
 | `prometheus` | `prometheus.`INT | local-only | LXC 106 |
