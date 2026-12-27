@@ -110,8 +110,7 @@
 <text x="534" y="635" class="ip" text-anchor="end">10.10.0.40</text>
 <text x="74" y="680" class="specs">2 vCPU · 2 GB RAM</text>
 <text x="74" y="700" class="meta">Persoonlijke apps, documents, storage en finance</text>
-<text x="74" y="728" class="service">Immich</text>
-<text x="74" y="746" class="service">Backrest</text>
+<text x="74" y="728" class="service">Backrest</text>
 <text x="74" y="796" class="footer">+ 3 more</text>
 </g><g>
 <rect x="590" y="602" width="504" height="212" rx="22" fill="url(#panel)" stroke="#d0d7de" stroke-width="2.0" filter="url(#shadow)"/>
