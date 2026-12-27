@@ -104,11 +104,11 @@ Domotica en MQTT. Entrypoint: `lxc/home/compose.yml`.
 
 ## LXC 104 — productivity (10.10.0.40)
 
-Foto's, documenten, automatisering, back-up en losse tools. Entrypoint: `lxc/productivity/compose.yml`.
+Foto's, documenten, automatisering, back-up en losse tools. Entrypoint: `lxc/productivity/compose.yml`. **Gestopt op 2026-12-28**; alles draait nu in Kubernetes, ook de back-ups naar Azure (K8up, `homelab-cluster`, `docs/backup.md` §7). De LXC blijft uit staan als terugvaloptie en wordt niet meer uitgerold; daarna verdwijnt dit deel uit de repo.
 
 | Container | Rol | Poorten (host) | Hostname(s) | Chain |
 |---|---|---|---|---|
-| `backrest` | Back-ups (restic) | 9898 (LXC-IP) | `backup.`INT | local-only |
+| `backrest` | Back-ups (restic) | 9898 (LXC-IP) | — (gestopt) | — |
 | `cadvisor`, `alloy`, `portainer-agent` | standaardcontainers | | | |
 
 **Afhankelijkheden en paden**

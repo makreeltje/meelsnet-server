@@ -61,7 +61,6 @@ LXC_ENTRIES=(
   "101|infra"
   "102|media"
   "103|home"
-  "104|productivity"
   "105|network"
 )
 
@@ -950,8 +949,8 @@ Commands:
   notify-test    Send a test Discord notification to verify the webhook
   help           Show this help
 
-Targets: all, infra, media, home, productivity, network
-         Or LXC ID: 101, 102, 103, 104, 105
+Targets: all, infra, media, home, network
+         Or LXC ID: 101, 102, 103, 105
          scripts  — force-sync scripts/backup/** to $BACKUP_SCRIPTS_DIR
          gitops   — force-sync scripts/gitops/** to $GITOPS_INSTALL_DIR
                     (restarts gitops-webhook.service)
