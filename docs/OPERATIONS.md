@@ -21,7 +21,7 @@ De repo is de bron van waarheid; wijzigingen op een server worden door de GitOps
 | Home Assistant, Frigate | `scripts/backup/homeassistant.sh`, `frigate.sh` | `/mnt/backups/app-data/{homeassistant,frigate}`, 1 dag lokaal |
 | Immich-bibliotheek | `scripts/backup/immich.sh` (bestandskopie) | `/mnt/pve/data/backups/app-data/immich/library` |
 | Nextcloud | `scripts/backup/nextcloud.sh` | `/mnt/pve/data/backups/app-data/nextcloud` |
-| Alle appdata + compose van LXC 104, plus `/mnt/backups` | Backrest (restic) in `backrest`, naar Azure Blob | Plannen en retentie in de Backrest-UI (`backup.`$DOMAINNAME_2); de databasedumps gaan met het plan *databases* mee (keep-last-3 snapshots, volgens de scriptcommentaar) |
+| De dumps van PostgreSQL, MariaDB, Home Assistant en Frigate naar Azure | K8up in het Kubernetes-cluster, elke nacht om 02:00 (`homelab-cluster`, `docs/backup.md` §7) | Azure Blob, versleuteld |
 
 Alle scripts melden start/succes/fout aan healthchecks.io als de bijbehorende `HC_*`-variabele in `/etc/default/backup-scripts` op de Proxmox-host staat; zonder variabele draait de back-up gewoon zonder ping. Fouten komen in de journal: `journalctl -t backup-<naam> -p err`.
 
@@ -33,7 +33,7 @@ Een uitgeschreven, geteste restore-procedure bestaat nog niet in de repo. De uit
 
 1. De compose-configuratie herstelt zichzelf: `deploy <lxc>` via de controller zet de repo-staat terug. Alleen `.env` en `secrets/` moeten uit een eigen kopie komen (die staan bewust niet in git of in de dumps).
 2. Databases: de `.sql`-dumps zijn per database; terugzetten gaat met `psql`/`mariadb` in de `postgres`/`mariadb`-container op infra.
-3. Appdata per app: uit de Backrest-snapshot (restic restore via de Backrest-UI) of uit de lokale kopieën hierboven.
+3. Appdata per app: uit de back-up in Azure (`homelab-cluster`, `docs/backup-howto.md`) of uit de lokale kopieën hierboven.
 
 > **Open punt:** de restore-stappen per app zijn niet getest of vastgelegd; zie de PR-beschrijving.
 
