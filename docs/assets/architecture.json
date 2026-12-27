@@ -84,7 +84,6 @@
       "services": [
         "Immich",
         "Backrest",
-        "n8n",
         "Nextcloud"
       ],
       "footer": "+ 3 more"
