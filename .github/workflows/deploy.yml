@@ -42,8 +42,8 @@ jobs:
 
       - name: Create env_file stubs
         run: |
-          mkdir -p /tmp/ci-conf/firefly /tmp/ci-conf/immich
-          touch /tmp/ci-conf/firefly/.env /tmp/ci-conf/immich/.env
+          mkdir -p /tmp/ci-conf/firefly
+          touch /tmp/ci-conf/firefly/.env
 
       - name: Validate each LXC compose stack
         run: |

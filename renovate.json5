@@ -95,14 +95,6 @@
       groupName: 'Portainer Ecosystem',
     },
     {
-      description: 'Group Immich microservices to prevent machine-learning version drift',
-      matchDatasources: [
-        'docker',
-      ],
-      groupName: 'Immich Stack',
-      matchPackageNames: ['/^ghcr\\.io/immich-app//'],
-    },
-    {
       description: 'Group Authentik server and worker to prevent breaking SSO authentication',
       matchDatasources: [
         'docker',
