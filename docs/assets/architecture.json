@@ -48,11 +48,9 @@
       "subtitle": "Streaming",
       "accent": "purple",
       "services": [
-        "Notifiarr",
-        "Watchstate",
-        "Tautulli"
-      ],
-      "footer": "+ 2 more"
+        "Tautulli",
+        "Jackett"
+      ]
     },
     {
       "title": "LXC 103 · home",

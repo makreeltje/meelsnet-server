@@ -6,9 +6,6 @@ networks:
 include:
   - compose/media-server/compose.jackett.yml
   - compose/media-server/compose.tautulli.yml
-  - compose/media-server/compose.notifiarr.yml
-  - compose/media-server/compose.profilarr.yml
-  - compose/media-server/compose.watchstate.yml
   # - compose/media-server/compose.pinchflat.yml
   - compose/monitoring/compose.cadvisor.yml
   - compose/monitoring/compose.alloy.yml
