@@ -48,8 +48,6 @@
       "subtitle": "Streaming",
       "accent": "purple",
       "services": [
-        "Plex",
-        "Jellyfin",
         "Tautulli"
       ]
     },

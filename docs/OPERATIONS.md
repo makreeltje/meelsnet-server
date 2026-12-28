@@ -6,7 +6,7 @@ De repo is de bron van waarheid; wijzigingen op een server worden door de GitOps
 
 - Niet in git: `.env`, `secrets/` en `appdata/` staan in `.gitignore`. Variabelen en hun betekenis staan in `.env.example`; `.env.ci` bevat alleen dummywaarden voor de CI-validatie.
 - Per LXC: `/root/docker/.env` (variabelen) en `/root/docker/secrets/` (Docker secrets). Nieuwe variabele in een compose-bestand? Voeg hem toe aan `.env.example` **en** zet hem handmatig in de `.env` van de betreffende LXC vóór de merge, anders start de container niet.
-- Docker secrets: alleen op infra (`cf_dns_api_token`, `basic_auth_credentials`). Overige tokens (zoals `PLEX_CLAIM_TOKEN`) staan als variabele in de `.env`.
+- Docker secrets: alleen op infra (`cf_dns_api_token`, `basic_auth_credentials`). Overige tokens (zoals `FRIGATE_RTSP_PASSWORD`) staan als variabele in de `.env`.
 - Rechten: `.env` hoort `600` te zijn.
 - CI scant de werkboom (Trivy) en de volledige git-historie (gitleaks) op secrets, bij elke push/PR en wekelijks op maandag.
 
