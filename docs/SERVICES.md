@@ -58,13 +58,10 @@ Streaming. Entrypoint: `lxc/media/compose.yml`.
 | `jellyfin` | Mediaserver | 8096 | `jellyfin.`D2 | no-auth |
 | `jackett` | Indexer-proxy | 9117 (LXC-IP) | `jackett.`INT | local-only |
 | `tautulli` | Plex-statistieken | 8181 | `tautulli.`INT | local-only |
-| `watchstate` | Watch-state sync | 8081 (LXC-IP) | `watchstate.`INT | local-only |
-| `profilarr` | Arr-profielbeheer | 6868 (LXC-IP) | `profilarr.`INT | local-only |
-| `notifiarr` | Notificaties | 5454 (LXC-IP) | `notifiarr.`INT | local-only |
 | `cadvisor`, `alloy`, `portainer-agent` | standaardcontainers | | | |
 
 **Afhankelijkheden en paden**
-- De Arrs, Prowlarr, Bazarr, SABnzbd, qBittorrent (met VPN), Seerr, Agregarr, Wizarr en Tracearr draaien in Kubernetes; hun oude `appdata` blijft nog even staan.
+- De Arrs, Prowlarr, Bazarr, SABnzbd, qBittorrent (met VPN), Seerr, Agregarr, Wizarr en Tracearr draaien in Kubernetes; hun oude `appdata` blijft nog even staan. Daar draaien ook de opvolgers van WatchState (JellyPlex-Watched) en Profilarr (Configarr). Notifiarr is vervallen.
 - Mounts: `/mnt/media` (bibliotheek) en `/mnt/downloads`. Plex- en Jellyfin-metadata staan deels op de gedeelde pool (`/mnt/media/appdata/...`), de rest lokaal.
 - Pinchflat (`compose.pinchflat.yml`) is uitgeschakeld (include uitgecommentarieerd, route in `traefik/inactive/`).
 
