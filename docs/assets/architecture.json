@@ -52,12 +52,10 @@
         "Jellyfin",
         "Notifiarr",
         "Tracearr",
-        "Agregarr",
         "Watchstate",
-        "Bazarr",
         "Tautulli"
       ],
-      "footer": "+ 12 more"
+      "footer": "+ 4 more"
     },
     {
       "title": "LXC 103 · home",
