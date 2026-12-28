@@ -31,7 +31,7 @@ Onderstaande plaat is gebaseerd op de actuele Proxmox/LXC- en Docker-structuur d
 │   │   └── common-service.yml     #   common, common-host, common-lsio (+ ongebruikte *-db)
 │   ├── reverse-proxy/             # Traefik, Authentik
 │   ├── database/                  # PostgreSQL, Redis, Adminer
-│   ├── media-server/              # Plex, Jellyfin, Arr-stack, Tracearr, ...
+│   ├── media-server/              # Tautulli
 │   ├── home-automation/           # Home Assistant, Zigbee2MQTT, Frigate, Mosquitto, ...
 │   ├── productivity/              # Backrest, budget-tracker, ...
 │   ├── network/                   # UniFi OS Server (Pi-hole staat uit)
@@ -79,7 +79,7 @@ Onderstaande plaat is gebaseerd op de actuele Proxmox/LXC- en Docker-structuur d
 | LXC | Naam | IP | Stack |
 |---|---|---|---|
 | 101 | infra | 10.10.0.10 | Ingress, auth en gedeelde datastores |
-| 102 | media | 10.10.0.20 | Streaming, downloads en Arr-ecosysteem |
+| 102 | media | 10.10.0.20 | Streaming |
 | 103 | home | 10.10.0.30 | Gestopt, verhuisd naar Kubernetes |
 | 104 | productivity | 10.10.0.40 | Gestopt op 2026-12-28, verhuisd naar Kubernetes |
 | 105 | network | 10.10.0.50 | UniFi |
@@ -135,8 +135,7 @@ Wijzig nooit configuratie rechtstreeks op een server: de controller overschrijft
 - **Patch en minor**: automerge (PR).
 - **Major**: nooit automerge; labels `major-update` en `needs-review`.
 - **Infra** (`compose/reverse-proxy/**`, `compose/database/**`): nooit automerge, label `infra`.
-- **Groepen** in één PR: Portainer (server + agent), Authentik (server + worker), Arr-stack (minor/patch van Sonarr, Radarr, Prowlarr, Bazarr).
-- **Tracearr** (draait DB-migraties bij start): nooit automerge. De **TimescaleDB-image van Tracearr** staat uit voor Renovate: een major-PG- of extensie-update vraagt een handmatige dump/restore of `ALTER EXTENSION UPDATE`.
+- **Groepen** in één PR: Portainer (server + agent), Authentik (server + worker).
 - **Eigen apps** (`budget-tracker`, `prints-portal`, `3d-prints-calculator`) en `compose/archive/`, `compose/game-servers/` worden genegeerd.
 - Images zonder versietag (`hyperion`, `pinchflat`) worden via digest (`@sha256`) gepind.
 

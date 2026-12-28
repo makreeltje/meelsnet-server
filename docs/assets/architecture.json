@@ -47,16 +47,8 @@
       "subtitle": "Streaming",
       "accent": "purple",
       "services": [
-        "Plex",
-        "Jellyfin",
-        "Notifiarr",
-        "Tracearr",
-        "Agregarr",
-        "Watchstate",
-        "Bazarr",
         "Tautulli"
-      ],
-      "footer": "+ 12 more"
+      ]
     },
     {
       "title": "LXC 103 · home",

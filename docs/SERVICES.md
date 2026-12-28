@@ -42,44 +42,23 @@ Ingress, authenticatie en gedeelde datastores. Entrypoint: `lxc/infra/compose.ym
 
 **Afhankelijkheden**
 - `authentik` en `authentik-worker` → `postgres` + `redis` (via compose-netwerk, `depends_on` healthy). Server en worker moeten dezelfde versie hebben; Renovate groepeert ze daarom ("Authentik Stack").
-- `postgres` bedient andere LXC's: de database voor authentik (paperless, budget-tracker, n8n, nextcloud en immich zijn verhuisd; hun oude databases blijven nog even staan). `redis` wordt gebruikt door authentik en tracearr (db 7).
+- `postgres` bedient andere LXC's: de database voor authentik (paperless, budget-tracker, n8n, nextcloud en immich zijn verhuisd; hun oude databases blijven nog even staan). `redis` wordt gebruikt door authentik.
 - Traefik-secrets via Docker secrets uit `/root/docker/secrets/` (`cf_dns_api_token`, `basic_auth_credentials`).
 - De Traefik-regels uit `traefik/` worden door de GitOps-controller naar `/root/docker/appdata/traefik3/rules/meelsnet` op deze LXC gesynct; Traefik herlaadt zelf.
 - Routes die op infra staan maar naar elders wijzen: `gitops.`D1 → Proxmox-host:9000 (webhook, `chain-no-auth`, authenticatie via HMAC) en `paperclip.`D2 (`chain-authentik`; alleen `/api` en `/mcp` op `chain-no-auth`) plus `paperclip.`INT (`local-only`). Zonder Docker-container op infra, alle `local-only` onder INT: `proxmox.`INT (Proxmox-UI, https:8006 met `insecureSkipVerify` alleen voor die service), `proxmenux.`INT (Proxmox-host:8008), `3dprinter.`INT (3D-printer) en `router.`INT (KPN-router).
 
 ## LXC 102 — media (10.10.0.20)
 
-Streaming, downloads en Arr-ecosysteem. Entrypoint: `lxc/media/compose.yml`.
+Streaming. Entrypoint: `lxc/media/compose.yml`.
 
 | Container | Rol | Poorten (host) | Hostname(s) | Chain |
 |---|---|---|---|---|
-| `plex` | Mediaserver | 32400 e.a. | `plex.`D1 | no-auth |
-| `jellyfin` | Mediaserver | 8096 | `jellyfin.`D2 | no-auth |
-| `sonarr` | Series | 8989 | `series.`INT | local-only |
-| `sonarr-anime` | Series (anime) | 8999 | `anime.`INT | local-only |
-| `radarr` | Films | 7878 | `movies.`INT | local-only |
-| `radarr-4k` | Films 4K | 7879 | `movies-4k.`INT | local-only |
-| `prowlarr` | Indexer-beheer | 9696 | `prowlarr.`INT | local-only |
-| `jackett` | Indexer-proxy | 9117 (LXC-IP) | `jackett.`INT | local-only |
-| `sabnzbd` | Usenet-client | 8082 | `sab.`INT | local-only |
-| `gluetun` | VPN-tunnel en killswitch voor qbittorrent (PIA, OpenVPN) | 8083 (qbittorrent-UI) | n.v.t. | n.v.t. |
-| `qbittorrent` | Torrent-client (via gluetun) | 8083 (UI) | `qbittorrent.`INT | local-only |
-| `bazarr` | Ondertitels | 6767 | `subtitles.`INT | local-only |
-| `seerr` | Aanvragen | 5055 | `request.`D1 | no-auth (eigen login) |
-| `wizarr` | Uitnodigingen | 5690 | `invite.`D1 | no-auth |
 | `tautulli` | Plex-statistieken | 8181 | `tautulli.`INT | local-only |
-| `tracearr` | Streaming-monitoring | 3000 | `tracearr.`INT | local-only |
-| `tracearr-db` | TimescaleDB voor tracearr | intern 5432 | — | — |
-| `watchstate` | Watch-state sync | 8081 (LXC-IP) | `watchstate.`INT | local-only |
-| `profilarr` | Arr-profielbeheer | 6868 (LXC-IP) | `profilarr.`INT | local-only |
-| `agregarr` | Lijstbeheer | 7171 (LXC-IP) | `agregarr.`INT | local-only |
-| `notifiarr` | Notificaties | 5454 (LXC-IP) | `notifiarr.`INT | local-only |
 | `cadvisor`, `alloy`, `portainer-agent` | standaardcontainers | | | |
 
 **Afhankelijkheden en paden**
-- `tracearr` → `tracearr-db` (eigen TimescaleDB, data in `appdata/tracearr/timescale`) en Redis op infra (db 7). Praat met Plex en Jellyfin binnen `t3_proxy`. Draait DB-migraties bij start; daarom nooit automerge (zie Renovate).
-- De Arr-apps gebruiken SQLite in hun config-map; de koppeling Arr → download-client staat in de Arr-databases, niet in de repo.
-- Mounts: `/mnt/media` (bibliotheek) en `/mnt/downloads` zijn hetzelfde filesystem, nodig voor hardlinks. Plex- en Jellyfin-metadata staan deels op de gedeelde pool (`/mnt/media/appdata/...`), de rest lokaal.
+- De Arrs, Prowlarr, Bazarr, SABnzbd, qBittorrent (met VPN), Seerr, Agregarr, Wizarr, Tracearr, Plex en Jellyfin draaien in Kubernetes; hun oude `appdata` blijft nog even staan. Daar draaien ook de opvolgers van WatchState (JellyPlex-Watched) en Profilarr (Configarr). Notifiarr en Jackett zijn vervallen (Prowlarr zoekt zelf op Torrent Heaven).
+- Mounts: `/mnt/media` (bibliotheek) en `/mnt/downloads`. De metadata van Plex en Jellyfin in `/mnt/media/appdata/...` is in Kubernetes nog in gebruik.
 - Pinchflat (`compose.pinchflat.yml`) is uitgeschakeld (include uitgecommentarieerd, route in `traefik/inactive/`).
 
 ## LXC 103 — home (10.10.0.30)
@@ -136,6 +115,20 @@ Deze apps draaien in het k3s-cluster (repo `homelab-cluster`). Alleen hun route 
 | `zigbee2mqtt` | `z2m.`INT | local-only | LXC 103 |
 | `hyperion` | `hyperion.`INT | local-only | LXC 103 |
 | `mosquitto` | geen route, poort 1883 | — | LXC 103 |
+| `sonarr` | `series.`INT | local-only | LXC 102 |
+| `sonarr-anime` | `anime.`INT | local-only | LXC 102 |
+| `radarr` | `movies.`INT | local-only | LXC 102 |
+| `radarr-4k` | `movies-4k.`INT | local-only | LXC 102 |
+| `prowlarr` | `prowlarr.`INT | local-only | LXC 102 |
+| `sabnzbd` | `sab.`INT | local-only | LXC 102 |
+| `qbittorrent` | `qbittorrent.`INT | local-only (eigen login) | LXC 102 |
+| `bazarr` | `subtitles.`INT | local-only | LXC 102 |
+| `seerr` | `request.`D1 | no-auth (eigen login) | LXC 102 |
+| `agregarr` | `agregarr.`INT | local-only | LXC 102 |
+| `wizarr` | `invite.`D1 | no-auth (eigen login) | LXC 102 |
+| `tracearr` | `tracearr.`INT | local-only | LXC 102 |
+| `plex` | `plex.`D1 | no-auth (eigen login) | LXC 102 |
+| `jellyfin` | `jellyfin.`D2 | no-auth (eigen login) | LXC 102 |
 | `grafana` | `grafana.`INT | local-only | LXC 106 |
 | `prometheus` | `prometheus.`INT | local-only | LXC 106 |
 | `alertmanager` | `alertmanager.`INT | local-only | LXC 106 |
