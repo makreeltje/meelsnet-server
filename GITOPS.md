@@ -185,7 +185,7 @@ Herhaal voor elke LXC met de juiste variabelen (zie `.env.example` voor de volle
 Docker secrets (`~/docker/secrets/`) moeten ook eenmalig op de juiste LXC staan:
 - **LXC 101**: `cf_dns_api_token`, `basic_auth_credentials`
 
-Overige tokens (zoals `PLEX_CLAIM_TOKEN`) staan als variabele in de `.env`. Voeg ook `DOMAINNAME_2` toe: een deel van de apps hangt onder het tweede domein (zie [docs/SERVICES.md](docs/SERVICES.md)).
+Overige tokens (zoals `FRIGATE_RTSP_PASSWORD`) staan als variabele in de `.env`. Voeg ook `DOMAINNAME_2` toe: een deel van de apps hangt onder het tweede domein (zie [docs/SERVICES.md](docs/SERVICES.md)).
 
 ### 6. Eerste sync en starten
 

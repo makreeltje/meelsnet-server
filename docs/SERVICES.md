@@ -54,8 +54,6 @@ Streaming, downloads en Arr-ecosysteem. Entrypoint: `lxc/media/compose.yml`.
 
 | Container | Rol | Poorten (host) | Hostname(s) | Chain |
 |---|---|---|---|---|
-| `plex` | Mediaserver | 32400 e.a. | `plex.`D1 | no-auth |
-| `jellyfin` | Mediaserver | 8096 | `jellyfin.`D2 | no-auth |
 | `sonarr` | Series | 8989 | `series.`INT | local-only |
 | `sonarr-anime` | Series (anime) | 8999 | `anime.`INT | local-only |
 | `radarr` | Films | 7878 | `movies.`INT | local-only |
@@ -78,9 +76,9 @@ Streaming, downloads en Arr-ecosysteem. Entrypoint: `lxc/media/compose.yml`.
 | `cadvisor`, `alloy`, `portainer-agent` | standaardcontainers | | | |
 
 **Afhankelijkheden en paden**
-- `tracearr` → `tracearr-db` (eigen TimescaleDB, data in `appdata/tracearr/timescale`) en Redis op infra (db 7). Praat met Plex en Jellyfin binnen `t3_proxy`. Draait DB-migraties bij start; daarom nooit automerge (zie Renovate).
+- `tracearr` → `tracearr-db` (eigen TimescaleDB, data in `appdata/tracearr/timescale`) en Redis op infra (db 7). Praat met Plex en Jellyfin in Kubernetes. Draait DB-migraties bij start; daarom nooit automerge (zie Renovate).
 - De Arr-apps gebruiken SQLite in hun config-map; de koppeling Arr → download-client staat in de Arr-databases, niet in de repo.
-- Mounts: `/mnt/media` (bibliotheek) en `/mnt/downloads` zijn hetzelfde filesystem, nodig voor hardlinks. Plex- en Jellyfin-metadata staan deels op de gedeelde pool (`/mnt/media/appdata/...`), de rest lokaal.
+- Mounts: `/mnt/media` (bibliotheek) en `/mnt/downloads` zijn hetzelfde filesystem, nodig voor hardlinks. Plex en Jellyfin draaien in Kubernetes; hun metadata in `/mnt/media/appdata/...` is daar nog in gebruik, hun oude lokale `appdata` blijft nog even staan.
 - Pinchflat (`compose.pinchflat.yml`) is uitgeschakeld (include uitgecommentarieerd, route in `traefik/inactive/`).
 
 ## LXC 103 — home (10.10.0.30)
@@ -131,6 +129,8 @@ Deze apps draaien in het k3s-cluster (repo `homelab-cluster`). Alleen hun route 
 | `nextcloud` | `cloud.`D1, `cloud.`D2 | nextcloud (eigen OIDC-login en deel-links) | LXC 104 |
 | `immich` | `photos.`D2 | no-auth (eigen OIDC-login en deel-links) | LXC 104 |
 | `prints-portal` | `printer.`D2 | no-auth (eigen OIDC-login en deel-links) | LXC 104 |
+| `plex` | `plex.`D1 | no-auth (eigen login) | LXC 102 |
+| `jellyfin` | `jellyfin.`D2 | no-auth (eigen login) | LXC 102 |
 | `grafana` | `grafana.`INT | local-only | LXC 106 |
 | `prometheus` | `prometheus.`INT | local-only | LXC 106 |
 | `alertmanager` | `alertmanager.`INT | local-only | LXC 106 |

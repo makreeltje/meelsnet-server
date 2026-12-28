@@ -4,7 +4,6 @@ networks:
     driver: bridge
 
 include:
-  - compose/media-server/compose.plex.yml
   - compose/media-server/compose.sonarr.yml
   - compose/media-server/compose.radarr.yml
   - compose/media-server/compose.prowlarr.yml
@@ -14,7 +13,6 @@ include:
   - compose/media-server/compose.bazarr.yml
   - compose/media-server/compose.tautulli.yml
   - compose/media-server/compose.seerr.yml
-  - compose/media-server/compose.jellyfin.yml
   - compose/media-server/compose.notifiarr.yml
   - compose/media-server/compose.profilarr.yml
   - compose/media-server/compose.tracearr.yml
