@@ -10,10 +10,8 @@ include:
   - compose/media-server/compose.jellyfin.yml
   - compose/media-server/compose.notifiarr.yml
   - compose/media-server/compose.profilarr.yml
-  - compose/media-server/compose.tracearr.yml
   - compose/media-server/compose.watchstate.yml
   # - compose/media-server/compose.pinchflat.yml
-  - compose/media-server/compose.wizarr.yml
   - compose/monitoring/compose.cadvisor.yml
   - compose/monitoring/compose.alloy.yml
   - compose/utilities/compose.portainer-agent.yml
