@@ -29,7 +29,7 @@ Onderstaande plaat is gebaseerd op de actuele Proxmox/LXC- en Docker-structuur d
 ├── compose/                       # Service-specifieke compose files
 │   ├── fragments/                 # Herbruikbare base service definities
 │   │   └── common-service.yml     #   common, common-host, common-lsio (+ ongebruikte *-db)
-│   ├── reverse-proxy/             # Traefik, Authentik
+│   ├── reverse-proxy/             # Traefik
 │   ├── database/                  # PostgreSQL, Redis, MariaDB, Adminer
 │   ├── media-server/              # Plex, Jellyfin, Arr-stack, Tracearr, ...
 │   ├── home-automation/           # Home Assistant, Zigbee2MQTT, Frigate, Mosquitto, ...
@@ -43,7 +43,7 @@ Onderstaande plaat is gebaseerd op de actuele Proxmox/LXC- en Docker-structuur d
 │   └── game-servers/              # Niet geïncludet (door Renovate genegeerd)
 │
 ├── lxc/                           # Per-LXC entrypoint met de includes
-│   ├── infra/compose.yml          # LXC 101 — Traefik, Authentik, databases, Portainer
+│   ├── infra/compose.yml          # LXC 101 — Traefik, databases, Portainer
 │   ├── media/compose.yml          # LXC 102
 │   ├── home/compose.yml           # LXC 103
 │   ├── productivity/compose.yml   # LXC 104 — incl. de meeste utilities
@@ -52,7 +52,7 @@ Onderstaande plaat is gebaseerd op de actuele Proxmox/LXC- en Docker-structuur d
 │
 ├── traefik/                       # Traefik file-provider config (gesynct naar LXC 101)
 │   ├── services/<groep>/          #   Eén router + service per app (hostname, chain, backend)
-│   ├── chains/                    #   Middleware-chains (authentik, authentik-local, no-auth, ...)
+│   ├── chains/                    #   Middleware-chains (local-only, no-auth, ...)
 │   ├── middlewares/               #   Losse middlewares
 │   ├── inactive/                  #   Uitgecommentarieerde routes van uitgeschakelde apps
 │   └── tls-opts.yml
@@ -110,9 +110,9 @@ services:
 
 ### Routing en authenticatie (Traefik)
 
-Traefik draait op LXC 101 en routeert **niet** via Docker-labels (behalve voor Traefik zelf en Authentik) maar via de file provider: elke app heeft een bestand in `traefik/services/<groep>/app-<naam>.yml` met hostname, middleware-chain en backend (`http://<LXC-IP>:<poort>`). De GitOps-controller synct `traefik/` naar LXC 101; Traefik herlaadt vanzelf.
+Traefik draait op LXC 101 en routeert **niet** via Docker-labels (behalve voor Traefik zelf) maar via de file provider: elke app heeft een bestand in `traefik/services/<groep>/app-<naam>.yml` met hostname, middleware-chain en backend (`http://<LXC-IP>:<poort>`). De GitOps-controller synct `traefik/` naar LXC 101; Traefik herlaadt vanzelf.
 
-De chain bepaalt de bescherming: `chain-authentik` (extern met Authentik-login), `chain-local-only`, `chain-no-auth` (app heeft eigen login). Overzicht in [docs/SERVICES.md](docs/SERVICES.md#authentik-bescherming).
+De chain bepaalt de bescherming: `chain-local-only` (alleen het eigen netwerk) of `chain-no-auth` (app heeft eigen login). Overzicht in [docs/SERVICES.md](docs/SERVICES.md#authentik-bescherming).
 
 Er zijn twee domeinen in gebruik (`DOMAINNAME_1` en `DOMAINNAME_2`, waarden in de `.env` op LXC 101); welke app waar hangt staat in SERVICES.md. TLS-certificaten komen via de Cloudflare DNS-challenge.
 
@@ -135,7 +135,7 @@ Wijzig nooit configuratie rechtstreeks op een server: de controller overschrijft
 - **Patch en minor**: automerge (PR).
 - **Major**: nooit automerge; labels `major-update` en `needs-review`.
 - **Infra** (`compose/reverse-proxy/**`, `compose/database/**`): nooit automerge, label `infra`.
-- **Groepen** in één PR: Portainer (server + agent), Authentik (server + worker), Arr-stack (minor/patch van Sonarr, Radarr, Prowlarr, Bazarr).
+- **Groepen** in één PR: Portainer (server + agent), Arr-stack (minor/patch van Sonarr, Radarr, Prowlarr, Bazarr).
 - **Tracearr** (draait DB-migraties bij start): nooit automerge. De **TimescaleDB-image van Tracearr** staat uit voor Renovate: een major-PG- of extensie-update vraagt een handmatige dump/restore of `ALTER EXTENSION UPDATE`.
 - **Eigen apps** (`budget-tracker`, `prints-portal`, `3d-prints-calculator`) en `compose/archive/`, `compose/game-servers/` worden genegeerd.
 - Images zonder versietag (`hyperion`, `pinchflat`) worden via digest (`@sha256`) gepind.
@@ -144,7 +144,7 @@ Wijzig nooit configuratie rechtstreeks op een server: de controller overschrijft
 
 1. Compose file in de juiste stack-directory (`compose/<stack>/compose.<naam>.yml`), met een base template, vaste image-tag, `container_name`, volumes onder `$CONF_DIR/<naam>` en bij voorkeur een healthcheck (controleer dat het commando in de image bestaat; veel images hebben geen `curl`).
 2. Include toevoegen in `lxc/<lxc>/compose.yml`.
-3. Traefik-route: `traefik/services/<groep>/app-<naam>.yml` met de juiste chain. Kies bewust tussen `chain-authentik`, `chain-local-only` of `chain-no-auth`.
+3. Traefik-route: `traefik/services/<groep>/app-<naam>.yml` met de juiste chain. Kies bewust tussen `chain-local-only` of `chain-no-auth`.
 4. Nieuwe variabelen in `.env.example` zetten én op de LXC in `.env` zetten vóór de merge.
 5. **Rij toevoegen in [docs/SERVICES.md](docs/SERVICES.md)** (de docs-check in CI faalt anders).
 6. PR openen; na merge deployt de controller.

@@ -95,16 +95,6 @@
       groupName: 'Portainer Ecosystem',
     },
     {
-      description: 'Group Authentik server and worker to prevent breaking SSO authentication',
-      matchDatasources: [
-        'docker',
-      ],
-      groupName: 'Authentik Stack',
-      matchPackageNames: [
-        '/^ghcr\\.io/goauthentik//',
-      ],
-    },
-    {
       description: 'Group Arr stack minor and patch updates into one PR (majors stay separate for review)',
       matchDatasources: [
         'docker',
