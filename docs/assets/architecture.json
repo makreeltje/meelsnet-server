@@ -36,7 +36,6 @@
         "Worker",
         "Postgres",
         "Redis",
-        "MariaDB",
         "Adminer",
         "Portainer"
       ]
