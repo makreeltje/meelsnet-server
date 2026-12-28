@@ -5,7 +5,6 @@ networks:
 
 include:
   - compose/media-server/compose.plex.yml
-  - compose/media-server/compose.jackett.yml
   - compose/media-server/compose.tautulli.yml
   - compose/media-server/compose.jellyfin.yml
   # - compose/media-server/compose.pinchflat.yml
