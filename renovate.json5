@@ -122,16 +122,6 @@
       enabled: false,
     },
     {
-      description: 'Tracearr app runs DB migrations on start: never automerge',
-      matchPackageNames: ['ghcr.io/connorgallopo/tracearr'],
-      automerge: false,
-    },
-    {
-      description: 'Tracearr TimescaleDB: major PG / extension bumps need a manual dump-restore or ALTER EXTENSION UPDATE',
-      matchPackageNames: ['timescale/timescaledb-ha'],
-      enabled: false,
-    },
-    {
       description: 'Extract semantic version from Firefly tags',
       matchDatasources: ['docker'],
       matchPackageNames: ['fireflyiii/core'],

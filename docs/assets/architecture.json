@@ -51,11 +51,10 @@
         "Plex",
         "Jellyfin",
         "Notifiarr",
-        "Tracearr",
         "Watchstate",
         "Tautulli"
       ],
-      "footer": "+ 4 more"
+      "footer": "+ 2 more"
     },
     {
       "title": "LXC 103 · home",

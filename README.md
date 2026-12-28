@@ -31,7 +31,7 @@ Onderstaande plaat is gebaseerd op de actuele Proxmox/LXC- en Docker-structuur d
 │   │   └── common-service.yml     #   common, common-host, common-lsio (+ ongebruikte *-db)
 │   ├── reverse-proxy/             # Traefik, Authentik
 │   ├── database/                  # PostgreSQL, Redis, MariaDB, Adminer
-│   ├── media-server/              # Plex, Jellyfin, Tracearr, ...
+│   ├── media-server/              # Plex, Jellyfin, ...
 │   ├── home-automation/           # Home Assistant, Zigbee2MQTT, Frigate, Mosquitto, ...
 │   ├── productivity/              # Backrest, budget-tracker, ...
 │   ├── network/                   # UniFi OS Server (Pi-hole staat uit)
@@ -136,7 +136,6 @@ Wijzig nooit configuratie rechtstreeks op een server: de controller overschrijft
 - **Major**: nooit automerge; labels `major-update` en `needs-review`.
 - **Infra** (`compose/reverse-proxy/**`, `compose/database/**`): nooit automerge, label `infra`.
 - **Groepen** in één PR: Portainer (server + agent), Authentik (server + worker).
-- **Tracearr** (draait DB-migraties bij start): nooit automerge. De **TimescaleDB-image van Tracearr** staat uit voor Renovate: een major-PG- of extensie-update vraagt een handmatige dump/restore of `ALTER EXTENSION UPDATE`.
 - **Eigen apps** (`budget-tracker`, `prints-portal`, `3d-prints-calculator`) en `compose/archive/`, `compose/game-servers/` worden genegeerd.
 - Images zonder versietag (`hyperion`, `pinchflat`) worden via digest (`@sha256`) gepind.
 
