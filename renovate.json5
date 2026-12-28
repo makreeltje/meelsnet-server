@@ -105,14 +105,6 @@
       ],
     },
     {
-      description: 'Add Jackett release references',
-      matchDatasources: ['docker'],
-      matchPackageNames: ['lscr.io/linuxserver/jackett'],
-      prBodyNotes: [
-        'Release references: [LinuxServer image](https://github.com/linuxserver/docker-jackett/releases) | [Jackett application](https://github.com/Jackett/Jackett/releases)',
-      ],
-    },
-    {
       description: 'Silence lookup warnings for custom local app packages',
       matchPackageNames: [
         'ghcr.io/makreeltje/3d-prints-calculator',

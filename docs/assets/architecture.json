@@ -50,8 +50,7 @@
       "services": [
         "Plex",
         "Jellyfin",
-        "Tautulli",
-        "Jackett"
+        "Tautulli"
       ]
     },
     {
