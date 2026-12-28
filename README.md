@@ -31,7 +31,7 @@ Onderstaande plaat is gebaseerd op de actuele Proxmox/LXC- en Docker-structuur d
 │   │   └── common-service.yml     #   common, common-host, common-lsio (+ ongebruikte *-db)
 │   ├── reverse-proxy/             # Traefik, Authentik
 │   ├── database/                  # PostgreSQL, Redis, MariaDB, Adminer
-│   ├── media-server/              # Tautulli, Jackett
+│   ├── media-server/              # Tautulli
 │   ├── home-automation/           # Home Assistant, Zigbee2MQTT, Frigate, Mosquitto, ...
 │   ├── productivity/              # Backrest, budget-tracker, ...
 │   ├── network/                   # UniFi OS Server (Pi-hole staat uit)
