@@ -83,10 +83,9 @@
 <text x="612" y="486" class="service">Plex</text>
 <text x="612" y="504" class="service">Jellyfin</text>
 <text x="612" y="522" class="serviceMuted">Notifiarr</text>
-<text x="612" y="540" class="serviceMuted">Tracearr</text>
-<text x="864" y="486" class="service">Watchstate</text>
-<text x="864" y="504" class="service">Tautulli</text>
-<text x="612" y="554" class="footer">+ 4 more</text>
+<text x="612" y="540" class="serviceMuted">Watchstate</text>
+<text x="864" y="486" class="service">Tautulli</text>
+<text x="612" y="554" class="footer">+ 2 more</text>
 </g><g>
 <rect x="1128" y="360" width="504" height="212" rx="22" fill="url(#panel)" stroke="#d0d7de" stroke-width="2.0" filter="url(#shadow)"/>
 <path d="M 1150 360 H 1610 Q 1632 360 1632 382 V 414 H 1128 V 382 Q 1128 360 1150 360 Z" fill="#ffedd5" stroke="#f97316" stroke-width="0"/>
