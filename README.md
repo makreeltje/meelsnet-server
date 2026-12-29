@@ -30,7 +30,7 @@ Onderstaande plaat is gebaseerd op de actuele Proxmox/LXC- en Docker-structuur d
 │   ├── fragments/                 # Herbruikbare base service definities
 │   │   └── common-service.yml     #   common, common-host, common-lsio (+ ongebruikte *-db)
 │   ├── reverse-proxy/             # Traefik, Authentik
-│   ├── database/                  # PostgreSQL, Redis, MariaDB, Adminer
+│   ├── database/                  # PostgreSQL, Redis, Adminer
 │   ├── media-server/              # Tautulli
 │   ├── home-automation/           # Home Assistant, Zigbee2MQTT, Frigate, Mosquitto, ...
 │   ├── productivity/              # Backrest, budget-tracker, ...
@@ -80,7 +80,7 @@ Onderstaande plaat is gebaseerd op de actuele Proxmox/LXC- en Docker-structuur d
 |---|---|---|---|
 | 101 | infra | 10.10.0.10 | Ingress, auth en gedeelde datastores |
 | 102 | media | 10.10.0.20 | Gestopt op 2026-12-29, verhuisd naar Kubernetes |
-| 103 | home | 10.10.0.30 | Home Assistant, MQTT, Frigate, domotica |
+| 103 | home | 10.10.0.30 | Gestopt, verhuisd naar Kubernetes |
 | 104 | productivity | 10.10.0.40 | Gestopt op 2026-12-28, verhuisd naar Kubernetes |
 | 105 | network | 10.10.0.50 | UniFi |
 | 106 | monitoring | 10.10.0.60 | Gestopt op 2026-12-23, verhuisd naar Kubernetes |
