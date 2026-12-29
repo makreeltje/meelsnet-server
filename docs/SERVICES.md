@@ -18,12 +18,11 @@ Wat hier **niet** staat, omdat het te snel verloopt: image-versies (Renovate beh
 
 | Chain | Wat het doet | Gebruik |
 |---|---|---|
-| `chain-authentik` | rate-limit, secure headers, Authentik forward-auth | Extern bereikbaar met Authentik-login |
 | `chain-local-only` | secure headers + IP-allowlist (loopback, LAN, thuis-subnet, Docker, Tailscale `100.64.0.0/10`), geen login | Alle interne `*.int.`D2-routes; de IP-allowlist is de enige bescherming |
 | `chain-no-auth` | rate-limit + secure headers | Apps met eigen login (Plex, Immich, HA, ...) of publieke endpoints |
 | `chain-nextcloud` | rate-limit + Nextcloud-headers/redirects | Nextcloud |
 
-Authentik zelf (`authentik.$DOMAINNAME_1`) draait op `chain-no-auth`. Apps met eigen OIDC-login tegen Authentik (Paperless, budget-tracker) hebben geen Traefik-chain met Authentik nodig.
+Authentik zelf draait in Kubernetes; `authentik.$DOMAINNAME_1` staat op `chain-no-auth`. De login voor `paperclip.`D2 vraagt de Traefik in het cluster (repo `homelab-cluster`, `apps/external/external-routes`). Apps met eigen OIDC-login tegen Authentik (Paperless, budget-tracker) hebben geen Traefik-chain met Authentik nodig.
 
 ## LXC 101 — infra (10.10.0.10)
 
@@ -32,8 +31,6 @@ Ingress, authenticatie en gedeelde datastores. Entrypoint: `lxc/infra/compose.ym
 | Container | Rol | Poorten (host) | Hostname | Chain |
 |---|---|---|---|---|
 | `traefik` | Reverse proxy, TLS via Cloudflare DNS-challenge | 80, 443 | `traefik.`INT (label) | local-only |
-| `authentik` | SSO / identity provider | intern 9000 | `authentik.`D1 (label) | no-auth |
-| `authentik-worker` | Authentik achtergrondtaken (zelfde versie als `authentik`) | — | — | — |
 | `postgres` | Gedeelde PostgreSQL (Immich-variant met vectorchord/pgvectors) | 5432 (LXC-IP) | — | — |
 | `redis` | Gedeelde Redis | 6379 (LXC-IP) | — | — |
 | `adminer` | DB-beheer-UI | 8083 (LXC-IP) | `adminer.`INT | local-only |
@@ -41,11 +38,10 @@ Ingress, authenticatie en gedeelde datastores. Entrypoint: `lxc/infra/compose.ym
 | `cadvisor`, `alloy`, `portainer-agent` | standaardcontainers | | | |
 
 **Afhankelijkheden**
-- `authentik` en `authentik-worker` → `postgres` + `redis` (via compose-netwerk, `depends_on` healthy). Server en worker moeten dezelfde versie hebben; Renovate groepeert ze daarom ("Authentik Stack").
-- `postgres` bedient andere LXC's: de database voor authentik (paperless, budget-tracker, n8n, nextcloud en immich zijn verhuisd; hun oude databases blijven nog even staan). `redis` wordt gebruikt door authentik.
+- `postgres` en `redis` hebben geen gebruikers meer: alle apps zijn verhuisd. De oude databases blijven nog even staan.
 - Traefik-secrets via Docker secrets uit `/root/docker/secrets/` (`cf_dns_api_token`, `basic_auth_credentials`).
 - De Traefik-regels uit `traefik/` worden door de GitOps-controller naar `/root/docker/appdata/traefik3/rules/meelsnet` op deze LXC gesynct; Traefik herlaadt zelf.
-- Routes die op infra staan maar naar elders wijzen: `gitops.`D1 → Proxmox-host:9000 (webhook, `chain-no-auth`, authenticatie via HMAC) en `paperclip.`D2 (`chain-authentik`; alleen `/api` en `/mcp` op `chain-no-auth`) plus `paperclip.`INT (`local-only`). Zonder Docker-container op infra, alle `local-only` onder INT: `proxmox.`INT (Proxmox-UI, https:8006 met `insecureSkipVerify` alleen voor die service), `proxmenux.`INT (Proxmox-host:8008), `3dprinter.`INT (3D-printer) en `router.`INT (KPN-router).
+- Routes die op infra staan maar naar elders wijzen: `gitops.`D1 → Proxmox-host:9000 (webhook, `chain-no-auth`, authenticatie via HMAC) en `paperclip.`D2 (via het cluster, dat om een Authentik-login vraagt; `/api` op `chain-no-auth` en `/mcp` op `local-only` gaan rechtstreeks) plus `paperclip.`INT (`local-only`). Zonder Docker-container op infra, alle `local-only` onder INT: `proxmox.`INT (Proxmox-UI, https:8006 met `insecureSkipVerify` alleen voor die service), `proxmenux.`INT (Proxmox-host:8008), `3dprinter.`INT (3D-printer) en `router.`INT (KPN-router).
 
 ## LXC 102 — media (10.10.0.20)
 
@@ -108,6 +104,7 @@ Deze apps draaien in het k3s-cluster (repo `homelab-cluster`). Alleen hun route 
 | `n8n` | `n8n.`INT | local-only (eigen login) | LXC 104 |
 | `nextcloud` | `cloud.`D1, `cloud.`D2 | nextcloud (eigen OIDC-login en deel-links) | LXC 104 |
 | `immich` | `photos.`D2 | no-auth (eigen OIDC-login en deel-links) | LXC 104 |
+| `authentik` | `authentik.`D1 | no-auth | LXC 101 |
 | `prints-portal` | `printer.`D2 | no-auth (eigen OIDC-login en deel-links) | LXC 104 |
 | `homeassistant` | `home.`D2 | no-auth (eigen login) | LXC 103 |
 | `music-assistant` | `music.`D2 | no-auth (eigen login) | LXC 103 |

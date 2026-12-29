@@ -32,7 +32,6 @@
       "accent": "green",
       "services": [
         "Traefik",
-        "Authentik",
         "Worker",
         "Postgres",
         "Redis",
