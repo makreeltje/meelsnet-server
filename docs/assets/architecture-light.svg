@@ -70,9 +70,8 @@
 <text x="74" y="522" class="serviceMuted">Worker</text>
 <text x="74" y="540" class="serviceMuted">Postgres</text>
 <text x="326" y="486" class="service">Redis</text>
-<text x="326" y="504" class="service">MariaDB</text>
-<text x="326" y="522" class="serviceMuted">Adminer</text>
-<text x="326" y="540" class="serviceMuted">Portainer</text>
+<text x="326" y="504" class="service">Adminer</text>
+<text x="326" y="522" class="serviceMuted">Portainer</text>
 </g><g>
 <rect x="590" y="360" width="504" height="212" rx="22" fill="url(#panel)" stroke="#d0d7de" stroke-width="2.0" filter="url(#shadow)"/>
 <path d="M 612 360 H 1072 Q 1094 360 1094 382 V 414 H 590 V 382 Q 590 360 612 360 Z" fill="#f3e8ff" stroke="#a855f7" stroke-width="0"/>
