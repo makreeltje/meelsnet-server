@@ -33,7 +33,6 @@ Ingress, authenticatie en gedeelde datastores. Entrypoint: `lxc/infra/compose.ym
 | `traefik` | Reverse proxy, TLS via Cloudflare DNS-challenge | 80, 443 | `traefik.`INT (label) | local-only |
 | `postgres` | Gedeelde PostgreSQL (Immich-variant met vectorchord/pgvectors) | 5432 (LXC-IP) | — | — |
 | `redis` | Gedeelde Redis | 6379 (LXC-IP) | — | — |
-| `mariadb` | MariaDB | 3306 (LXC-IP) | — | — |
 | `adminer` | DB-beheer-UI | 8083 (LXC-IP) | `adminer.`INT | local-only |
 | `portainer` | Portainer-server | 9000, 8000, 9443 | `portainer.`INT | local-only |
 | `cadvisor`, `alloy`, `portainer-agent` | standaardcontainers | | | |
@@ -46,11 +45,11 @@ Ingress, authenticatie en gedeelde datastores. Entrypoint: `lxc/infra/compose.ym
 
 ## LXC 102 — media (10.10.0.20)
 
-Streaming. Entrypoint: `lxc/media/compose.yml`.
+Streaming. Entrypoint: `lxc/media/compose.yml`. **Gestopt op 2026-12-29**; alles draait nu in Kubernetes. De LXC blijft uit staan als terugvaloptie en wordt niet meer uitgerold; daarna verdwijnt dit deel uit de repo.
 
 | Container | Rol | Poorten (host) | Hostname(s) | Chain |
 |---|---|---|---|---|
-| `tautulli` | Plex-statistieken | 8181 | `tautulli.`INT | local-only |
+| `tautulli` | Plex-statistieken, opgevolgd door Tracearr | 8181 | — (gestopt) | — |
 | `cadvisor`, `alloy`, `portainer-agent` | standaardcontainers | | | |
 
 **Afhankelijkheden en paden**
@@ -60,17 +59,17 @@ Streaming. Entrypoint: `lxc/media/compose.yml`.
 
 ## LXC 103 — home (10.10.0.30)
 
-Domotica en MQTT. Entrypoint: `lxc/home/compose.yml`.
+Domotica en MQTT. Entrypoint: `lxc/home/compose.yml`. **Gestopt**; alles draait nu in Kubernetes (`homelab-cluster`, `docs/home.md`), ook de MariaDB van Home Assistant, die op LXC 101 stond. Node-RED is niet verhuisd. De LXC blijft uit staan als terugvaloptie en wordt niet meer uitgerold; daarna verdwijnt dit deel uit de repo.
 
 | Container | Rol | Poorten (host) | Hostname | Chain |
 |---|---|---|---|---|
-| `homeassistant` | Home Assistant (host-netwerk) | 8123 | `home.`D2 | no-auth (eigen login) |
-| `zigbee2mqtt` | Zigbee-bridge | 8080 (LXC-IP) | `z2m.`INT | local-only |
-| `mosquitto` | MQTT-broker | 1883 (LXC-IP) | geen route | — |
-| `frigate` | NVR / object detection | 5001→5000, 8554, 8555 | `frigate.`INT | local-only |
-| `nodered` | Node-RED | 1880 (LXC-IP) | `nodered.`INT | local-only |
-| `musicassistant` | Music Assistant | 8095 | `music.`D2 | no-auth |
-| `hyperion` | Ambilight (host-netwerk) | 8090 | `hyperion.`INT | local-only |
+| `homeassistant` | Home Assistant (host-netwerk) | 8123 | — (gestopt) | — |
+| `zigbee2mqtt` | Zigbee-bridge | 8080 (LXC-IP) | — (gestopt) | — |
+| `mosquitto` | MQTT-broker | 1883 (LXC-IP) | — (gestopt) | — |
+| `frigate` | NVR / object detection | 5001→5000, 8554, 8555 | — (gestopt) | — |
+| `nodered` | Node-RED | 1880 (LXC-IP) | — (gestopt) | — |
+| `musicassistant` | Music Assistant | 8095 | — (gestopt) | — |
+| `hyperion` | Ambilight (host-netwerk) | 8090 | — (gestopt) | — |
 | `cadvisor`, `alloy`, `portainer-agent` | standaardcontainers | | | |
 
 **Afhankelijkheden en paden**
@@ -107,6 +106,12 @@ Deze apps draaien in het k3s-cluster (repo `homelab-cluster`). Alleen hun route 
 | `immich` | `photos.`D2 | no-auth (eigen OIDC-login en deel-links) | LXC 104 |
 | `authentik` | `authentik.`D1 | no-auth | LXC 101 |
 | `prints-portal` | `printer.`D2 | no-auth (eigen OIDC-login en deel-links) | LXC 104 |
+| `homeassistant` | `home.`D2 | no-auth (eigen login) | LXC 103 |
+| `music-assistant` | `music.`D2 | no-auth (eigen login) | LXC 103 |
+| `frigate` | `frigate.`INT | local-only | LXC 103 |
+| `zigbee2mqtt` | `z2m.`INT | local-only | LXC 103 |
+| `hyperion` | `hyperion.`INT | local-only | LXC 103 |
+| `mosquitto` | geen route, poort 1883 | — | LXC 103 |
 | `sonarr` | `series.`INT | local-only | LXC 102 |
 | `sonarr-anime` | `anime.`INT | local-only | LXC 102 |
 | `radarr` | `movies.`INT | local-only | LXC 102 |
