@@ -66,12 +66,11 @@
 <text x="74" y="438" class="specs">2 vCPU · 4 GB RAM</text>
 <text x="74" y="458" class="meta">Ingress, auth en shared datastores</text>
 <text x="74" y="486" class="service">Traefik</text>
-<text x="74" y="504" class="service">Authentik</text>
-<text x="74" y="522" class="serviceMuted">Worker</text>
-<text x="74" y="540" class="serviceMuted">Postgres</text>
-<text x="326" y="486" class="service">Redis</text>
-<text x="326" y="504" class="service">Adminer</text>
-<text x="326" y="522" class="serviceMuted">Portainer</text>
+<text x="74" y="504" class="service">Worker</text>
+<text x="74" y="522" class="serviceMuted">Postgres</text>
+<text x="74" y="540" class="serviceMuted">Redis</text>
+<text x="326" y="486" class="service">Adminer</text>
+<text x="326" y="504" class="service">Portainer</text>
 </g><g>
 <rect x="590" y="360" width="504" height="212" rx="22" fill="url(#panel)" stroke="#c084fc" stroke-width="2.0" filter="url(#shadow)"/>
 <path d="M 612 360 H 1072 Q 1094 360 1094 382 V 414 H 590 V 382 Q 590 360 612 360 Z" fill="#4c1384" stroke="#c084fc" stroke-width="0"/>
