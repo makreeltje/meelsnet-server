@@ -50,11 +50,11 @@ Ingress, authenticatie en gedeelde datastores. Entrypoint: `lxc/infra/compose.ym
 
 ## LXC 102 — media (10.10.0.20)
 
-Streaming. Entrypoint: `lxc/media/compose.yml`.
+Streaming. Entrypoint: `lxc/media/compose.yml`. **Gestopt op 2026-12-29**; alles draait nu in Kubernetes. De LXC blijft uit staan als terugvaloptie en wordt niet meer uitgerold; daarna verdwijnt dit deel uit de repo.
 
 | Container | Rol | Poorten (host) | Hostname(s) | Chain |
 |---|---|---|---|---|
-| `tautulli` | Plex-statistieken | 8181 | `tautulli.`INT | local-only |
+| `tautulli` | Plex-statistieken, opgevolgd door Tracearr | 8181 | — (gestopt) | — |
 | `cadvisor`, `alloy`, `portainer-agent` | standaardcontainers | | | |
 
 **Afhankelijkheden en paden**
