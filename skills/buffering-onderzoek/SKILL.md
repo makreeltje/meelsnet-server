@@ -23,8 +23,8 @@ Referentie-onderzoeken: MEE-488 (ankem1), MEE-542 (m.swinn).
 3. Zet de parent op blocked op beide subtasks en meld Rick kort wat er loopt ("voor jou nu niets").
 4. Na stap 2: schrijf de conclusie (stap 3).
 
-## Stap 1 — Forel (media-LXC): sessies en server
-1. Alle sessies van de kijker over de laatste 30 dagen (Tautulli/Plex): apparaat, player, locatie/IP, provider, bitrate, kwaliteit, direct play / direct stream / transcode, ingebrande ondertitels, aantal en duur van buffermeldingen.
+## Stap 1 — Forel (Kubernetes): sessies en server
+1. Alle sessies van de kijker over de laatste 30 dagen (Tracearr/Plex): apparaat, player, locatie/IP, provider, bitrate, kwaliteit, direct play / direct stream / transcode, ingebrande ondertitels, aantal en duur van buffermeldingen.
 2. Buffervensters (start/eind, UTC + NL) als document `<kijker>-buffervensters`; sessies als `<kijker>-sessies-30d`.
 3. **Kerntest:** keken andere externe kijkers tegelijk, en buffereden die ook? Rapporteer als "x van y vensters schoon voor anderen".
 4. Server in die vensters: transcoder-belasting, CPU/IO, OOM-kills, Plex-herstarts.

@@ -215,8 +215,8 @@ systemctl status gitops-webhook.service
 
 ```bash
 # Eén specifieke LXC
-/opt/gitops/gitops-controller.sh deploy media
-/opt/gitops/gitops-controller.sh deploy 102
+/opt/gitops/gitops-controller.sh deploy home
+/opt/gitops/gitops-controller.sh deploy 103
 
 # Host-managed paden
 /opt/gitops/gitops-controller.sh deploy scripts   # scripts/backup/**

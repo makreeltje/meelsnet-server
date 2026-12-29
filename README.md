@@ -79,7 +79,7 @@ Onderstaande plaat is gebaseerd op de actuele Proxmox/LXC- en Docker-structuur d
 | LXC | Naam | IP | Stack |
 |---|---|---|---|
 | 101 | infra | 10.10.0.10 | Ingress, auth en gedeelde datastores |
-| 102 | media | 10.10.0.20 | Streaming |
+| 102 | media | 10.10.0.20 | Gestopt op 2026-12-29, verhuisd naar Kubernetes |
 | 103 | home | 10.10.0.30 | Home Assistant, MQTT, Frigate, domotica |
 | 104 | productivity | 10.10.0.40 | Gestopt op 2026-12-28, verhuisd naar Kubernetes |
 | 105 | network | 10.10.0.50 | UniFi |
