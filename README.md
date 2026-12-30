@@ -1,5 +1,15 @@
 # Meelsnet Server
 
+> [!IMPORTANT]
+> **This repository is archived. Nothing runs from it and nothing is deployed from it any more.**
+>
+> In December 2026 everything moved from Docker Compose to Kubernetes. The successor is `makreeltje/homelab-cluster` (private for now).
+>
+> - The files are those of the tag `before-kubernetes` (22 December 2026), the last state before the migration. Only this notice was added.
+> - The steps of the migration are in the history, between that tag and the last commit.
+> - Do not start these stacks again: the same apps run in the cluster now, on the same data. The versions here get no updates.
+> - The rest of this page describes the situation of back then.
+
 Docker Compose homelab draaiend op Proxmox met meerdere LXC-containers, gescheiden stacks per functie, en GitOps-based deployment.
 
 ## Architectuur
