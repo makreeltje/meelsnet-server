@@ -16,8 +16,10 @@ secrets:
 
 include:
   - compose/reverse-proxy/compose.traefik.yml
+  - compose/reverse-proxy/compose.authentik.yml
   - compose/database/compose.postgres.yml
   - compose/database/compose.redis.yml
+  - compose/database/compose.mariadb.yml
   - compose/database/compose.adminer.yml
   - compose/monitoring/compose.cadvisor.yml
   - compose/monitoring/compose.alloy.yml

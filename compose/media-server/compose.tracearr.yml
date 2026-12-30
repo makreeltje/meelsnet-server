@@ -1,0 +1,81 @@
+services:
+  tracearr:
+    extends:
+      file: ../fragments/common-service.yml
+      service: common
+    container_name: tracearr
+    image: ghcr.io/connorgallopo/tracearr:3.3.0
+    profiles: [ "media", "all" ]
+    depends_on:
+      tracearr-db:
+        condition: service_healthy
+    environment:
+      LOG_LEVEL: debug
+      TRUST_PROXY: true
+      DATABASE_URL: postgres://tracearr:$TRACEARR_DBPASS@tracearr-db:5432/tracearr
+      REDIS_URL: redis://$LXC_INFRA_IP:6379/7
+      JWT_SECRET: $TRACEARR_JWT_SECRET
+      COOKIE_SECRET: $TRACEARR_COOKIE_SECRET
+    volumes:
+      - $CONF_DIR/tracearr/data:/data/tracearr
+    ports:
+      - 3000:3000
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    healthcheck:
+      test: [ "CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:3000/health" ]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 3
+
+  # Tracearr needs TimescaleDB (hypertables); the shared infra PostgreSQL
+  # (Immich vectorchord image) does not ship it, so this is a dedicated instance.
+  # The dump from the old bundled DB is TimescaleDB 2.28.3 + toolkit 1.26.0 and can
+  # only be restored into the same versions. This image ships 2.28.3 alongside newer
+  # versions plus toolkit 1.26.0, so restore with CREATE EXTENSION ... VERSION '2.28.3',
+  # then ALTER EXTENSION timescaledb UPDATE. The tag stays; no second tag change needed.
+  #
+  # No memory limit on purpose (MEE-110): the 1G cap caused OOM kills and a crash
+  # recovery loop. Settings follow Tracearr's upstream docker-compose.pg18.yml; the
+  # right limits are to be measured over a week and set afterwards.
+  tracearr-db:
+    extends:
+      file: ../fragments/common-service.yml
+      service: common
+    container_name: tracearr-db
+    image: timescale/timescaledb-ha:pg18.4-ts2.29.2
+    profiles: [ "media", "all" ]
+    environment:
+      POSTGRES_USER: tracearr
+      POSTGRES_PASSWORD: $TRACEARR_DBPASS
+      POSTGRES_DB: tracearr
+    command:
+      - postgres
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - effective_cache_size=512MB
+      - -c
+      - max_connections=150
+      - -c
+      - max_locks_per_transaction=4096
+      - -c
+      - timescaledb.max_tuples_decompressed_per_dml_transaction=100000
+      - -c
+      - timescaledb.telemetry_level=off
+    volumes:
+      - $CONF_DIR/tracearr/timescale:/home/postgres/pgdata
+    shm_size: 512M
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U tracearr -d tracearr" ]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 5

@@ -7,6 +7,11 @@ http:
         - websecure
       middlewares:
         - chain-nextcloud
-      service: k8s-cluster-svc # moved to Kubernetes, see services/kubernetes/k8s-cluster.yml
+      service: nextcloud-svc
       tls:
         certResolver: dns-cloudflare
+  services:
+    nextcloud-svc:
+      loadBalancer:
+        servers:
+          - url: 'http://{{env "LXC_PRODUCTIVITY_IP"}}:8081'

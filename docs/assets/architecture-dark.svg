@@ -66,11 +66,13 @@
 <text x="74" y="438" class="specs">2 vCPU · 4 GB RAM</text>
 <text x="74" y="458" class="meta">Ingress, auth en shared datastores</text>
 <text x="74" y="486" class="service">Traefik</text>
-<text x="74" y="504" class="service">Worker</text>
-<text x="74" y="522" class="serviceMuted">Postgres</text>
-<text x="74" y="540" class="serviceMuted">Redis</text>
-<text x="326" y="486" class="service">Adminer</text>
-<text x="326" y="504" class="service">Portainer</text>
+<text x="74" y="504" class="service">Authentik</text>
+<text x="74" y="522" class="serviceMuted">Worker</text>
+<text x="74" y="540" class="serviceMuted">Postgres</text>
+<text x="326" y="486" class="service">Redis</text>
+<text x="326" y="504" class="service">MariaDB</text>
+<text x="326" y="522" class="serviceMuted">Adminer</text>
+<text x="326" y="540" class="serviceMuted">Portainer</text>
 </g><g>
 <rect x="590" y="360" width="504" height="212" rx="22" fill="url(#panel)" stroke="#c084fc" stroke-width="2.0" filter="url(#shadow)"/>
 <path d="M 612 360 H 1072 Q 1094 360 1094 382 V 414 H 590 V 382 Q 590 360 612 360 Z" fill="#4c1384" stroke="#c084fc" stroke-width="0"/>
@@ -78,7 +80,15 @@
 <text x="1072" y="393" class="ip" text-anchor="end">10.10.0.20</text>
 <text x="612" y="438" class="specs">6 vCPU · 10 GB RAM</text>
 <text x="612" y="458" class="meta">Streaming</text>
-<text x="612" y="486" class="service">Gestopt, draait in Kube…</text>
+<text x="612" y="486" class="service">Plex</text>
+<text x="612" y="504" class="service">Jellyfin</text>
+<text x="612" y="522" class="serviceMuted">Notifiarr</text>
+<text x="612" y="540" class="serviceMuted">Tracearr</text>
+<text x="864" y="486" class="service">Agregarr</text>
+<text x="864" y="504" class="service">Watchstate</text>
+<text x="864" y="522" class="serviceMuted">Bazarr</text>
+<text x="864" y="540" class="serviceMuted">Tautulli</text>
+<text x="612" y="554" class="footer">+ 12 more</text>
 </g><g>
 <rect x="1128" y="360" width="504" height="212" rx="22" fill="url(#panel)" stroke="#fb923c" stroke-width="2.0" filter="url(#shadow)"/>
 <path d="M 1150 360 H 1610 Q 1632 360 1632 382 V 414 H 1128 V 382 Q 1128 360 1150 360 Z" fill="#6a3415" stroke="#fb923c" stroke-width="0"/>
@@ -100,8 +110,15 @@
 <text x="534" y="635" class="ip" text-anchor="end">10.10.0.40</text>
 <text x="74" y="680" class="specs">2 vCPU · 2 GB RAM</text>
 <text x="74" y="700" class="meta">Persoonlijke apps, documents, storage en finance</text>
-<text x="74" y="728" class="service">Backrest</text>
-<text x="74" y="796" class="footer">+ 3 more</text>
+<text x="74" y="728" class="service">Immich</text>
+<text x="74" y="746" class="service">Paperless</text>
+<text x="74" y="764" class="serviceMuted">Backrest</text>
+<text x="74" y="782" class="serviceMuted">n8n</text>
+<text x="326" y="728" class="service">Budget tracker</text>
+<text x="326" y="746" class="service">Spoolman</text>
+<text x="326" y="764" class="serviceMuted">IT-Tools</text>
+<text x="326" y="782" class="serviceMuted">ConvertX</text>
+<text x="74" y="796" class="footer">+ 5 more</text>
 </g><g>
 <rect x="590" y="602" width="504" height="212" rx="22" fill="url(#panel)" stroke="#60a5fa" stroke-width="2.0" filter="url(#shadow)"/>
 <path d="M 612 602 H 1072 Q 1094 602 1094 624 V 656 H 590 V 624 Q 590 602 612 602 Z" fill="#22356f" stroke="#60a5fa" stroke-width="0"/>

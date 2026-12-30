@@ -5,8 +5,8 @@ http:
       entryPoints:
         - websecure
       middlewares:
-        - chain-no-auth
-      service: k8s-cluster-svc # the Traefik in Kubernetes asks Authentik for the login and forwards to paperclip
+        - chain-authentik
+      service: paperclip-svc
       tls:
         certResolver: dns-cloudflare
     paperclip-api-rtr:

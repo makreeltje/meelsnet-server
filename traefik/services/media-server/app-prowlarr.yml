@@ -7,6 +7,12 @@ http:
         - websecure
       middlewares:
         - chain-local-only
-      service: k8s-cluster-svc # moved to Kubernetes, see services/kubernetes/k8s-cluster.yml
+      service: prowlarr-svc
       tls:
         certResolver: dns-cloudflare
+
+  services:
+    prowlarr-svc:
+      loadBalancer:
+        servers:
+          - url: 'http://{{env "LXC_MEDIA_IP"}}:9696'
