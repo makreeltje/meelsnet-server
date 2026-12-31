@@ -51,7 +51,7 @@ De mapping wordt **dynamisch afgeleid** uit de `include:` regels in elke `lxc/<n
 | `traefik/**` | geen LXC-deploy; synct naar infra (101), zie "Traefik-regels" | |
 | `compose/fragments/*` | **ALLE** | shared dependency |
 
-Er is geen aparte "utilities" LXC (meer) — die is opgegaan in productivity (CT 104). De losse tools in `compose/utilities/` (Portainer, Prints Portal, etc.) draaien nu verspreid over de LXC's die ze nodig hebben; zie `LXC_ENTRIES` in `gitops-controller.sh` voor de huidige lijst van LXC's.
+Er is geen aparte "utilities" LXC (meer) — die is opgegaan in productivity (CT 104). De losse tools in `compose/utilities/` (Portainer, IT-Tools, Spoolman, etc.) draaien nu verspreid over de LXC's die ze nodig hebben; zie `LXC_ENTRIES` in `gitops-controller.sh` voor de huidige lijst van LXC's.
 
 ### Traefik-regels
 
@@ -167,6 +167,10 @@ DOMAINNAME_1=jouwdomein.nl
 DOMAINNAME_2=jouwtweededomein.net
 HOSTNAME=infra
 PSQL_DBPASS=<wachtwoord>
+AUTHENTIK_DBNAME=authentik
+AUTHENTIK_DBUSER=authentik
+AUTHENTIK_DBPASS=<wachtwoord>
+AUTHENTIK_SECRET=<secret>
 CLOUDFLARE_IPS=173.245.48.0/20,...
 LOCAL_IPS=127.0.0.1/32,10.0.0.0/8,192.168.0.0/16,172.16.0.0/12
 MONGO_DBUSER=<user>
@@ -181,7 +185,7 @@ Herhaal voor elke LXC met de juiste variabelen (zie `.env.example` voor de volle
 Docker secrets (`~/docker/secrets/`) moeten ook eenmalig op de juiste LXC staan:
 - **LXC 101**: `cf_dns_api_token`, `basic_auth_credentials`
 
-Overige tokens (zoals `FRIGATE_RTSP_PASSWORD`) staan als variabele in de `.env`. Voeg ook `DOMAINNAME_2` toe: een deel van de apps hangt onder het tweede domein (zie [docs/SERVICES.md](docs/SERVICES.md)).
+Overige tokens (zoals `PLEX_CLAIM_TOKEN`) staan als variabele in de `.env`. Voeg ook `DOMAINNAME_2` toe: een deel van de apps hangt onder het tweede domein (zie [docs/SERVICES.md](docs/SERVICES.md)).
 
 ### 6. Eerste sync en starten
 
@@ -211,8 +215,8 @@ systemctl status gitops-webhook.service
 
 ```bash
 # Eén specifieke LXC
-/opt/gitops/gitops-controller.sh deploy home
-/opt/gitops/gitops-controller.sh deploy 103
+/opt/gitops/gitops-controller.sh deploy media
+/opt/gitops/gitops-controller.sh deploy 102
 
 # Host-managed paden
 /opt/gitops/gitops-controller.sh deploy scripts   # scripts/backup/**

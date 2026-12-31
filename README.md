@@ -1,5 +1,15 @@
 # Meelsnet Server
 
+> [!IMPORTANT]
+> **This repository is archived. Nothing runs from it and nothing is deployed from it any more.**
+>
+> In December 2026 everything moved from Docker Compose to Kubernetes. The successor is `makreeltje/homelab-cluster` (private for now).
+>
+> - The files are those of the tag `before-kubernetes` (22 December 2026), the last state before the migration. Only this notice was added.
+> - The steps of the migration are in the history, between that tag and the last commit.
+> - Do not start these stacks again: the same apps run in the cluster now, on the same data. The versions here get no updates.
+> - The rest of this page describes the situation of back then.
+
 Docker Compose homelab draaiend op Proxmox met meerdere LXC-containers, gescheiden stacks per functie, en GitOps-based deployment.
 
 ## Architectuur
@@ -29,21 +39,21 @@ Onderstaande plaat is gebaseerd op de actuele Proxmox/LXC- en Docker-structuur d
 ├── compose/                       # Service-specifieke compose files
 │   ├── fragments/                 # Herbruikbare base service definities
 │   │   └── common-service.yml     #   common, common-host, common-lsio (+ ongebruikte *-db)
-│   ├── reverse-proxy/             # Traefik
-│   ├── database/                  # PostgreSQL, Redis, Adminer
-│   ├── media-server/              # Tautulli
+│   ├── reverse-proxy/             # Traefik, Authentik
+│   ├── database/                  # PostgreSQL, Redis, MariaDB, Adminer
+│   ├── media-server/              # Plex, Jellyfin, Arr-stack, Tracearr, ...
 │   ├── home-automation/           # Home Assistant, Zigbee2MQTT, Frigate, Mosquitto, ...
-│   ├── productivity/              # Backrest, budget-tracker, ...
+│   ├── productivity/              # Immich, Paperless, n8n, Backrest, budget-tracker, ...
 │   ├── network/                   # UniFi OS Server (Pi-hole staat uit)
 │   ├── monitoring/                # Prometheus, Grafana, Loki, Alertmanager, exporters,
 │   │                              #   plus cAdvisor en Alloy (draaien op elke LXC)
-│   ├── utilities/                 # Losse tools (Portainer, Prints Portal, ...),
+│   ├── utilities/                 # Losse tools (Portainer, IT-Tools, Spoolman, ...),
 │   │                              #   verspreid geïncluded over meerdere LXC's
 │   ├── archive/                   # Uitgeschakelde services (door Renovate genegeerd)
 │   └── game-servers/              # Niet geïncludet (door Renovate genegeerd)
 │
 ├── lxc/                           # Per-LXC entrypoint met de includes
-│   ├── infra/compose.yml          # LXC 101 — Traefik, databases, Portainer
+│   ├── infra/compose.yml          # LXC 101 — Traefik, Authentik, databases, Portainer
 │   ├── media/compose.yml          # LXC 102
 │   ├── home/compose.yml           # LXC 103
 │   ├── productivity/compose.yml   # LXC 104 — incl. de meeste utilities
@@ -52,7 +62,7 @@ Onderstaande plaat is gebaseerd op de actuele Proxmox/LXC- en Docker-structuur d
 │
 ├── traefik/                       # Traefik file-provider config (gesynct naar LXC 101)
 │   ├── services/<groep>/          #   Eén router + service per app (hostname, chain, backend)
-│   ├── chains/                    #   Middleware-chains (local-only, no-auth, ...)
+│   ├── chains/                    #   Middleware-chains (authentik, authentik-local, no-auth, ...)
 │   ├── middlewares/               #   Losse middlewares
 │   ├── inactive/                  #   Uitgecommentarieerde routes van uitgeschakelde apps
 │   └── tls-opts.yml
@@ -79,11 +89,11 @@ Onderstaande plaat is gebaseerd op de actuele Proxmox/LXC- en Docker-structuur d
 | LXC | Naam | IP | Stack |
 |---|---|---|---|
 | 101 | infra | 10.10.0.10 | Ingress, auth en gedeelde datastores |
-| 102 | media | 10.10.0.20 | Gestopt op 2026-12-29, verhuisd naar Kubernetes |
-| 103 | home | 10.10.0.30 | Gestopt, verhuisd naar Kubernetes |
-| 104 | productivity | 10.10.0.40 | Gestopt op 2026-12-28, verhuisd naar Kubernetes |
+| 102 | media | 10.10.0.20 | Streaming, downloads en Arr-ecosysteem |
+| 103 | home | 10.10.0.30 | Home Assistant, MQTT, Frigate, domotica |
+| 104 | productivity | 10.10.0.40 | Foto's, documenten, automatisering, back-up, tools |
 | 105 | network | 10.10.0.50 | UniFi |
-| 106 | monitoring | 10.10.0.60 | Gestopt op 2026-12-23, verhuisd naar Kubernetes |
+| 106 | monitoring | 10.10.0.60 | Metrics, logs, alerts, exporters |
 
 Per service en hostname: zie [docs/SERVICES.md](docs/SERVICES.md). Er is geen aparte "utilities" LXC meer (was CT 107, opgegaan in productivity).
 
@@ -110,9 +120,9 @@ services:
 
 ### Routing en authenticatie (Traefik)
 
-Traefik draait op LXC 101 en routeert **niet** via Docker-labels (behalve voor Traefik zelf) maar via de file provider: elke app heeft een bestand in `traefik/services/<groep>/app-<naam>.yml` met hostname, middleware-chain en backend (`http://<LXC-IP>:<poort>`). De GitOps-controller synct `traefik/` naar LXC 101; Traefik herlaadt vanzelf.
+Traefik draait op LXC 101 en routeert **niet** via Docker-labels (behalve voor Traefik zelf en Authentik) maar via de file provider: elke app heeft een bestand in `traefik/services/<groep>/app-<naam>.yml` met hostname, middleware-chain en backend (`http://<LXC-IP>:<poort>`). De GitOps-controller synct `traefik/` naar LXC 101; Traefik herlaadt vanzelf.
 
-De chain bepaalt de bescherming: `chain-local-only` (alleen het eigen netwerk) of `chain-no-auth` (app heeft eigen login). Overzicht in [docs/SERVICES.md](docs/SERVICES.md#authentik-bescherming).
+De chain bepaalt de bescherming: `chain-authentik` (extern met Authentik-login), `chain-local-only`, `chain-no-auth` (app heeft eigen login). Overzicht in [docs/SERVICES.md](docs/SERVICES.md#authentik-bescherming).
 
 Er zijn twee domeinen in gebruik (`DOMAINNAME_1` en `DOMAINNAME_2`, waarden in de `.env` op LXC 101); welke app waar hangt staat in SERVICES.md. TLS-certificaten komen via de Cloudflare DNS-challenge.
 
@@ -135,7 +145,8 @@ Wijzig nooit configuratie rechtstreeks op een server: de controller overschrijft
 - **Patch en minor**: automerge (PR).
 - **Major**: nooit automerge; labels `major-update` en `needs-review`.
 - **Infra** (`compose/reverse-proxy/**`, `compose/database/**`): nooit automerge, label `infra`.
-- **Groepen** in één PR: Portainer (server + agent).
+- **Groepen** in één PR: Portainer (server + agent), Immich (server + machine-learning), Authentik (server + worker), Arr-stack (minor/patch van Sonarr, Radarr, Prowlarr, Bazarr).
+- **Tracearr** (draait DB-migraties bij start): nooit automerge. De **TimescaleDB-image van Tracearr** staat uit voor Renovate: een major-PG- of extensie-update vraagt een handmatige dump/restore of `ALTER EXTENSION UPDATE`.
 - **Eigen apps** (`budget-tracker`, `prints-portal`, `3d-prints-calculator`) en `compose/archive/`, `compose/game-servers/` worden genegeerd.
 - Images zonder versietag (`hyperion`, `pinchflat`) worden via digest (`@sha256`) gepind.
 
@@ -143,7 +154,7 @@ Wijzig nooit configuratie rechtstreeks op een server: de controller overschrijft
 
 1. Compose file in de juiste stack-directory (`compose/<stack>/compose.<naam>.yml`), met een base template, vaste image-tag, `container_name`, volumes onder `$CONF_DIR/<naam>` en bij voorkeur een healthcheck (controleer dat het commando in de image bestaat; veel images hebben geen `curl`).
 2. Include toevoegen in `lxc/<lxc>/compose.yml`.
-3. Traefik-route: `traefik/services/<groep>/app-<naam>.yml` met de juiste chain. Kies bewust tussen `chain-local-only` of `chain-no-auth`.
+3. Traefik-route: `traefik/services/<groep>/app-<naam>.yml` met de juiste chain. Kies bewust tussen `chain-authentik`, `chain-local-only` of `chain-no-auth`.
 4. Nieuwe variabelen in `.env.example` zetten én op de LXC in `.env` zetten vóór de merge.
 5. **Rij toevoegen in [docs/SERVICES.md](docs/SERVICES.md)** (de docs-check in CI faalt anders).
 6. PR openen; na merge deployt de controller.

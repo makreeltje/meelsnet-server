@@ -18,11 +18,12 @@ Wat hier **niet** staat, omdat het te snel verloopt: image-versies (Renovate beh
 
 | Chain | Wat het doet | Gebruik |
 |---|---|---|
+| `chain-authentik` | rate-limit, secure headers, Authentik forward-auth | Extern bereikbaar met Authentik-login |
 | `chain-local-only` | secure headers + IP-allowlist (loopback, LAN, thuis-subnet, Docker, Tailscale `100.64.0.0/10`), geen login | Alle interne `*.int.`D2-routes; de IP-allowlist is de enige bescherming |
 | `chain-no-auth` | rate-limit + secure headers | Apps met eigen login (Plex, Immich, HA, ...) of publieke endpoints |
 | `chain-nextcloud` | rate-limit + Nextcloud-headers/redirects | Nextcloud |
 
-Authentik zelf draait in Kubernetes; `authentik.$DOMAINNAME_1` staat op `chain-no-auth`. De login voor `paperclip.`D2 vraagt de Traefik in het cluster (repo `homelab-cluster`, `apps/external/external-routes`). Apps met eigen OIDC-login tegen Authentik (Paperless, budget-tracker) hebben geen Traefik-chain met Authentik nodig.
+Authentik zelf (`authentik.$DOMAINNAME_1`) draait op `chain-no-auth`. Apps met eigen OIDC-login tegen Authentik (Paperless, budget-tracker) hebben geen Traefik-chain met Authentik nodig.
 
 ## LXC 101 — infra (10.10.0.10)
 
@@ -31,45 +32,70 @@ Ingress, authenticatie en gedeelde datastores. Entrypoint: `lxc/infra/compose.ym
 | Container | Rol | Poorten (host) | Hostname | Chain |
 |---|---|---|---|---|
 | `traefik` | Reverse proxy, TLS via Cloudflare DNS-challenge | 80, 443 | `traefik.`INT (label) | local-only |
+| `authentik` | SSO / identity provider | intern 9000 | `authentik.`D1 (label) | no-auth |
+| `authentik-worker` | Authentik achtergrondtaken (zelfde versie als `authentik`) | — | — | — |
 | `postgres` | Gedeelde PostgreSQL (Immich-variant met vectorchord/pgvectors) | 5432 (LXC-IP) | — | — |
 | `redis` | Gedeelde Redis | 6379 (LXC-IP) | — | — |
+| `mariadb` | MariaDB | 3306 (LXC-IP) | — | — |
 | `adminer` | DB-beheer-UI | 8083 (LXC-IP) | `adminer.`INT | local-only |
 | `portainer` | Portainer-server | 9000, 8000, 9443 | `portainer.`INT | local-only |
 | `cadvisor`, `alloy`, `portainer-agent` | standaardcontainers | | | |
 
 **Afhankelijkheden**
-- `postgres` en `redis` hebben geen gebruikers meer: alle apps zijn verhuisd. De oude databases blijven nog even staan.
+- `authentik` en `authentik-worker` → `postgres` + `redis` (via compose-netwerk, `depends_on` healthy). Server en worker moeten dezelfde versie hebben; Renovate groepeert ze daarom ("Authentik Stack").
+- `postgres` bedient andere LXC's: databases voor authentik, immich, paperless, n8n, budget_tracker, budget_tracker_demo, printer_calculator, nextcloud (en firefly, uitgeschakeld). `redis` wordt gebruikt door authentik, paperless en tracearr (db 7).
 - Traefik-secrets via Docker secrets uit `/root/docker/secrets/` (`cf_dns_api_token`, `basic_auth_credentials`).
 - De Traefik-regels uit `traefik/` worden door de GitOps-controller naar `/root/docker/appdata/traefik3/rules/meelsnet` op deze LXC gesynct; Traefik herlaadt zelf.
-- Routes die op infra staan maar naar elders wijzen: `gitops.`D1 → Proxmox-host:9000 (webhook, `chain-no-auth`, authenticatie via HMAC) en `paperclip.`D2 (via het cluster, dat om een Authentik-login vraagt; `/api` op `chain-no-auth` en `/mcp` op `local-only` gaan rechtstreeks) plus `paperclip.`INT (`local-only`). Zonder Docker-container op infra, alle `local-only` onder INT: `proxmox.`INT (Proxmox-UI, https:8006 met `insecureSkipVerify` alleen voor die service), `proxmenux.`INT (Proxmox-host:8008), `3dprinter.`INT (3D-printer) en `router.`INT (KPN-router).
+- Routes die op infra staan maar naar elders wijzen: `gitops.`D1 → Proxmox-host:9000 (webhook, `chain-no-auth`, authenticatie via HMAC) en `paperclip.`D2 (`chain-authentik`; alleen `/api` en `/mcp` op `chain-no-auth`) plus `paperclip.`INT (`local-only`). Zonder Docker-container op infra, alle `local-only` onder INT: `proxmox.`INT (Proxmox-UI, https:8006 met `insecureSkipVerify` alleen voor die service), `proxmenux.`INT (Proxmox-host:8008), `3dprinter.`INT (3D-printer) en `router.`INT (KPN-router).
 
 ## LXC 102 — media (10.10.0.20)
 
-Streaming. Entrypoint: `lxc/media/compose.yml`. **Gestopt op 2026-12-29**; alles draait nu in Kubernetes. De LXC blijft uit staan als terugvaloptie en wordt niet meer uitgerold; daarna verdwijnt dit deel uit de repo.
+Streaming, downloads en Arr-ecosysteem. Entrypoint: `lxc/media/compose.yml`.
 
 | Container | Rol | Poorten (host) | Hostname(s) | Chain |
 |---|---|---|---|---|
-| `tautulli` | Plex-statistieken, opgevolgd door Tracearr | 8181 | — (gestopt) | — |
+| `plex` | Mediaserver | 32400 e.a. | `plex.`D1 | no-auth |
+| `jellyfin` | Mediaserver | 8096 | `jellyfin.`D2 | no-auth |
+| `sonarr` | Series | 8989 | `series.`INT | local-only |
+| `sonarr-anime` | Series (anime) | 8999 | `anime.`INT | local-only |
+| `radarr` | Films | 7878 | `movies.`INT | local-only |
+| `radarr-4k` | Films 4K | 7879 | `movies-4k.`INT | local-only |
+| `prowlarr` | Indexer-beheer | 9696 | `prowlarr.`INT | local-only |
+| `jackett` | Indexer-proxy | 9117 (LXC-IP) | `jackett.`INT | local-only |
+| `sabnzbd` | Usenet-client | 8082 | `sab.`INT | local-only |
+| `gluetun` | VPN-tunnel en killswitch voor qbittorrent (PIA, OpenVPN) | 8083 (qbittorrent-UI) | n.v.t. | n.v.t. |
+| `qbittorrent` | Torrent-client (via gluetun) | 8083 (UI) | `qbittorrent.`INT | local-only |
+| `bazarr` | Ondertitels | 6767 | `subtitles.`INT | local-only |
+| `seerr` | Aanvragen | 5055 | `request.`D1 | no-auth (eigen login) |
+| `wizarr` | Uitnodigingen | 5690 | `invite.`D1 | no-auth |
+| `tautulli` | Plex-statistieken | 8181 | `tautulli.`INT | local-only |
+| `tracearr` | Streaming-monitoring | 3000 | `tracearr.`INT | local-only |
+| `tracearr-db` | TimescaleDB voor tracearr | intern 5432 | — | — |
+| `watchstate` | Watch-state sync | 8081 (LXC-IP) | `watchstate.`INT | local-only |
+| `profilarr` | Arr-profielbeheer | 6868 (LXC-IP) | `profilarr.`INT | local-only |
+| `agregarr` | Lijstbeheer | 7171 (LXC-IP) | `agregarr.`INT | local-only |
+| `notifiarr` | Notificaties | 5454 (LXC-IP) | `notifiarr.`INT | local-only |
 | `cadvisor`, `alloy`, `portainer-agent` | standaardcontainers | | | |
 
 **Afhankelijkheden en paden**
-- De Arrs, Prowlarr, Bazarr, SABnzbd, qBittorrent (met VPN), Seerr, Agregarr, Wizarr, Tracearr, Plex en Jellyfin draaien in Kubernetes; hun oude `appdata` blijft nog even staan. Daar draaien ook de opvolgers van WatchState (JellyPlex-Watched) en Profilarr (Configarr). Notifiarr en Jackett zijn vervallen (Prowlarr zoekt zelf op Torrent Heaven).
-- Mounts: `/mnt/media` (bibliotheek) en `/mnt/downloads`. De metadata van Plex en Jellyfin in `/mnt/media/appdata/...` is in Kubernetes nog in gebruik.
+- `tracearr` → `tracearr-db` (eigen TimescaleDB, data in `appdata/tracearr/timescale`) en Redis op infra (db 7). Praat met Plex en Jellyfin binnen `t3_proxy`. Draait DB-migraties bij start; daarom nooit automerge (zie Renovate).
+- De Arr-apps gebruiken SQLite in hun config-map; de koppeling Arr → download-client staat in de Arr-databases, niet in de repo.
+- Mounts: `/mnt/media` (bibliotheek) en `/mnt/downloads` zijn hetzelfde filesystem, nodig voor hardlinks. Plex- en Jellyfin-metadata staan deels op de gedeelde pool (`/mnt/media/appdata/...`), de rest lokaal.
 - Pinchflat (`compose.pinchflat.yml`) is uitgeschakeld (include uitgecommentarieerd, route in `traefik/inactive/`).
 
 ## LXC 103 — home (10.10.0.30)
 
-Domotica en MQTT. Entrypoint: `lxc/home/compose.yml`. **Gestopt**; alles draait nu in Kubernetes (`homelab-cluster`, `docs/home.md`), ook de MariaDB van Home Assistant, die op LXC 101 stond. Node-RED is niet verhuisd. De LXC blijft uit staan als terugvaloptie en wordt niet meer uitgerold; daarna verdwijnt dit deel uit de repo.
+Domotica en MQTT. Entrypoint: `lxc/home/compose.yml`.
 
 | Container | Rol | Poorten (host) | Hostname | Chain |
 |---|---|---|---|---|
-| `homeassistant` | Home Assistant (host-netwerk) | 8123 | — (gestopt) | — |
-| `zigbee2mqtt` | Zigbee-bridge | 8080 (LXC-IP) | — (gestopt) | — |
-| `mosquitto` | MQTT-broker | 1883 (LXC-IP) | — (gestopt) | — |
-| `frigate` | NVR / object detection | 5001→5000, 8554, 8555 | — (gestopt) | — |
-| `nodered` | Node-RED | 1880 (LXC-IP) | — (gestopt) | — |
-| `musicassistant` | Music Assistant | 8095 | — (gestopt) | — |
-| `hyperion` | Ambilight (host-netwerk) | 8090 | — (gestopt) | — |
+| `homeassistant` | Home Assistant (host-netwerk) | 8123 | `home.`D2 | no-auth (eigen login) |
+| `zigbee2mqtt` | Zigbee-bridge | 8080 (LXC-IP) | `z2m.`INT | local-only |
+| `mosquitto` | MQTT-broker | 1883 (LXC-IP) | geen route | — |
+| `frigate` | NVR / object detection | 5001→5000, 8554, 8555 | `frigate.`INT | local-only |
+| `nodered` | Node-RED | 1880 (LXC-IP) | `nodered.`INT | local-only |
+| `musicassistant` | Music Assistant | 8095 | `music.`D2 | no-auth |
+| `hyperion` | Ambilight (host-netwerk) | 8090 | `hyperion.`INT | local-only |
 | `cadvisor`, `alloy`, `portainer-agent` | standaardcontainers | | | |
 
 **Afhankelijkheden en paden**
@@ -78,60 +104,34 @@ Domotica en MQTT. Entrypoint: `lxc/home/compose.yml`. **Gestopt**; alles draait 
 
 ## LXC 104 — productivity (10.10.0.40)
 
-Foto's, documenten, automatisering, back-up en losse tools. Entrypoint: `lxc/productivity/compose.yml`. **Gestopt op 2026-12-28**; alles draait nu in Kubernetes, ook de back-ups naar Azure (K8up, `homelab-cluster`, `docs/backup.md` §7). De LXC blijft uit staan als terugvaloptie en wordt niet meer uitgerold; daarna verdwijnt dit deel uit de repo.
+Foto's, documenten, automatisering, back-up en losse tools. Entrypoint: `lxc/productivity/compose.yml`.
 
 | Container | Rol | Poorten (host) | Hostname(s) | Chain |
 |---|---|---|---|---|
-| `backrest` | Back-ups (restic) | 9898 (LXC-IP) | — (gestopt) | — |
+| `immich` | Foto's | 2283 | `photos.`D2 | no-auth (eigen login) |
+| `immich-machine-learning` | Immich ML | — | — | — |
+| `paperless` | Documentbeheer | 8000 (LXC-IP) | `paperless.`D1 | no-auth (eigen OIDC-login) |
+| `nextcloud` | Bestanden en samenwerking | 8081 (LXC-IP) | `cloud.`D1, `cloud.`D2 | nextcloud |
+| `nextcloud-cron` | Nextcloud achtergrondtaken (`cron.php` elke 5 min, zelfde image als `nextcloud`) | — | — | — |
+| `n8n` | Workflows | 5678 (LXC-IP) | `n8n.`INT | local-only (eigen login) |
+| `backrest` | Back-ups (restic) | 9898 (LXC-IP) | `backup.`INT | local-only |
+| `budget-tracker` | Budget-app (eigen image) | 8090 | `budget.`INT | local-only |
+| `budget-tracker-demo` | Demo-instantie | 8091 | `budget-demo.`D2 | local-only |
+| `spoolman` | Filament-beheer | 8001 | `spoolman.`INT | local-only |
+| `prints-portal-2` | Printportaal (eigen image) | 8004 (LXC-IP) | `printer.`D2, `printer-2.`D2 | no-auth |
+| `convertx` | Bestandsconversie | 3000 (LXC-IP) | `convert.`INT | local-only |
+| `it-tools` | IT-Tools | 8082 | `it-tools.`INT | local-only |
+| `omni-tools` | Omni-Tools | 8083 | `tools.`INT | local-only |
+| `chromium` | Headless Chromium (browserless) | 3001 | geen route | — |
 | `cadvisor`, `alloy`, `portainer-agent` | standaardcontainers | | | |
 
 **Afhankelijkheden en paden**
+- `paperless`, `n8n`, `budget-tracker` en `budget-tracker-demo` gebruiken PostgreSQL op infra (`LXC_INFRA_IP:5432`); `budget-tracker` en de demo hebben elk een eigen database en rol. `paperless` gebruikt ook Redis op infra. `immich` gebruikt via een env-file eveneens de gedeelde PostgreSQL (Immich-variant op infra).
+- Opslag: Immich-bibliotheek op `/mnt/photos/library`; Paperless `consume` en `media` op `/mnt/paperless`, export naar `/mnt/backups/app-data/paperless/export`; `n8n` mount `/mnt/archive/ChronicleCore`; `prints-portal-2` leest uit `/mnt/cloud`.
 - `backrest` mount `/root/docker` (alle compose en appdata) en `/mnt/backups`; zie [Back-up en restore](OPERATIONS.md#back-up-en-restore).
+- **Nextcloud: weer ingeschakeld op gepatchte PHP (php2shell).** `nextcloud:35.0.2` draait PHP 8.5.12, de gepatchte versie; controleer na een deploy met `docker exec nextcloud php -v`. Gebruikt PostgreSQL en Redis op infra. De Traefik-route (`traefik/services/productivity/app-nextcloud.yml`, poort 8081) was al actief.
+- `nextcloud-cron` deelt image en volumes met `nextcloud` en draait `/cron.sh`; Renovate groepeert beide ("Nextcloud Stack") zodat de versies gelijk blijven. De achtergrondmodus staat al op `cron`.
 - Uitgeschakeld (include uitgecommentarieerd): **Firefly III** en **DocuSeal** (uitgezet 2026-12-03; data blijft staan in `/root/docker/appdata/docuseal/data`, zie [Niet-actieve onderdelen](#niet-actieve-onderdelen-in-de-repo)).
-
-## Verhuisd naar Kubernetes
-
-Deze apps draaien in het k3s-cluster (repo `homelab-cluster`). Alleen hun route staat nog hier: die gaat via `k8s-cluster-svc` (`traefik/services/kubernetes/k8s-cluster.yml`) naar de Traefik in het cluster. De oude data staat nog in `appdata` op de oude LXC.
-
-| App | Hostname | Chain | Kwam van |
-|---|---|---|---|
-| `spoolman` | `spoolman.`INT | local-only | LXC 104 |
-| `convertx` | `convert.`INT | local-only | LXC 104 |
-| `it-tools` | `it-tools.`INT | local-only | LXC 104 |
-| `omni-tools` | `tools.`INT | local-only | LXC 104 |
-| `paperless` | `paperless.`INT | local-only (eigen OIDC-login) | LXC 104 |
-| `budget-tracker` | `budget.`INT | local-only (eigen OIDC-login) | LXC 104 |
-| `n8n` | `n8n.`INT | local-only (eigen login) | LXC 104 |
-| `nextcloud` | `cloud.`D1, `cloud.`D2 | nextcloud (eigen OIDC-login en deel-links) | LXC 104 |
-| `immich` | `photos.`D2 | no-auth (eigen OIDC-login en deel-links) | LXC 104 |
-| `authentik` | `authentik.`D1 | no-auth | LXC 101 |
-| `prints-portal` | `printer.`D2 | no-auth (eigen OIDC-login en deel-links) | LXC 104 |
-| `homeassistant` | `home.`D2 | no-auth (eigen login) | LXC 103 |
-| `music-assistant` | `music.`D2 | no-auth (eigen login) | LXC 103 |
-| `frigate` | `frigate.`INT | local-only | LXC 103 |
-| `zigbee2mqtt` | `z2m.`INT | local-only | LXC 103 |
-| `hyperion` | `hyperion.`INT | local-only | LXC 103 |
-| `mosquitto` | geen route, poort 1883 | — | LXC 103 |
-| `sonarr` | `series.`INT | local-only | LXC 102 |
-| `sonarr-anime` | `anime.`INT | local-only | LXC 102 |
-| `radarr` | `movies.`INT | local-only | LXC 102 |
-| `radarr-4k` | `movies-4k.`INT | local-only | LXC 102 |
-| `prowlarr` | `prowlarr.`INT | local-only | LXC 102 |
-| `sabnzbd` | `sab.`INT | local-only | LXC 102 |
-| `qbittorrent` | `qbittorrent.`INT | local-only (eigen login) | LXC 102 |
-| `bazarr` | `subtitles.`INT | local-only | LXC 102 |
-| `seerr` | `request.`D1 | no-auth (eigen login) | LXC 102 |
-| `agregarr` | `agregarr.`INT | local-only | LXC 102 |
-| `wizarr` | `invite.`D1 | no-auth (eigen login) | LXC 102 |
-| `tracearr` | `tracearr.`INT | local-only | LXC 102 |
-| `plex` | `plex.`D1 | no-auth (eigen login) | LXC 102 |
-| `jellyfin` | `jellyfin.`D2 | no-auth (eigen login) | LXC 102 |
-| `grafana` | `grafana.`INT | local-only | LXC 106 |
-| `prometheus` | `prometheus.`INT | local-only | LXC 106 |
-| `alertmanager` | `alertmanager.`INT | local-only | LXC 106 |
-| `argocd` | `argocd.`INT | local-only | nieuw in het cluster |
-| `argocd-webhook` | `gitops.`D2, alleen `POST /api/webhook` | no-auth | nieuw in het cluster (webhook van GitHub, ondertekend met HMAC) |
-| `headlamp` | `headlamp.`INT | local-only | nieuw in het cluster |
 
 ## LXC 105 — network (10.10.0.50)
 
@@ -148,14 +148,14 @@ Netwerkbeheer. Entrypoint: `lxc/network/compose.yml`.
 
 ## LXC 106 — monitoring (10.10.0.60)
 
-Metrics, dashboards, logs en alerts. Entrypoint: `lxc/monitoring/compose.yml`. **Gestopt op 2026-12-23**; alles draait nu in Kubernetes. De LXC staat nog een week uit als terugvaloptie en wordt niet meer uitgerold; daarna verdwijnt dit deel uit de repo (`homelab-cluster`, `docs/monitoring.md` §8).
+Metrics, dashboards, logs en alerts. Entrypoint: `lxc/monitoring/compose.yml`.
 
 | Container | Rol | Poorten (host) | Hostname | Chain |
 |---|---|---|---|---|
-| `prometheus` | Metrics (retentie op grootte, 25 GB) | 9090 (LXC-IP) | — (verhuisd) | — |
-| `grafana` | Dashboards | 3000 | — (verhuisd) | — |
+| `prometheus` | Metrics (retentie op grootte, 25 GB) | 9090 (LXC-IP) | `prometheus.`INT | local-only |
+| `grafana` | Dashboards | 3000 | `grafana.`INT | local-only |
 | `loki` | Logs | 3100 (LXC-IP) | geen route | — |
-| `alertmanager` | Alerts | 9093 (LXC-IP) | — (verhuisd) | — |
+| `alertmanager` | Alerts | 9093 (LXC-IP) | `alertmanager.`INT | local-only |
 | `node-exporter` | Host-metrics van deze LXC | 9100 (LXC-IP) | — | — |
 | `sonarr-exporter`, `radarr-exporter`, `prowlarr-exporter`, `sabnzbd-exporter` | Exportarr (poorten 9707, 9708, 9710, 9711) | LXC-IP | — | — |
 | `mosquitto-exporter` | Scrapet Mosquitto op LXC 103 | 9234 (LXC-IP) | — | — |
@@ -172,7 +172,7 @@ Metrics, dashboards, logs en alerts. Entrypoint: `lxc/monitoring/compose.yml`. *
 | `compose/media-server/compose.pinchflat.yml` | Uitgecommentarieerd in `lxc/media`; route in `traefik/inactive/`. |
 | `compose/productivity/compose.firefly.yml` | Uitgecommentarieerd in `lxc/productivity`. |
 | `compose/productivity/compose.docuseal.yml` | Uitgecommentarieerd in `lxc/productivity` (uitgezet 2026-12-03, niet meer in gebruik). Route `traefik/services/productivity/app-docuseal.yml` is volledig uitgecommentarieerd. Data (SQLite en uploads) staat nog in `/root/docker/appdata/docuseal/data`; verwijderen vraagt aparte beslissing. |
-| `compose/utilities/compose.prints-portal.yml` | Niet geïncludet (de oude versie). De huidige `prints-portal` draait in Kubernetes (repo `homelab-cluster`). |
+| `compose/utilities/compose.prints-portal.yml` | Niet geïncludet; `prints-portal-2` is de actieve variant. |
 | `traefik/inactive/` | Routes voor Firefly III en Pinchflat, uitgecommentarieerd. |
 
 ## Documentatie actueel houden

@@ -59,7 +59,11 @@ CONFIG_FILE="/etc/gitops/config.env"
 # so adding a service to a LXC only requires editing that compose.yml — no changes here.
 LXC_ENTRIES=(
   "101|infra"
+  "102|media"
+  "103|home"
+  "104|productivity"
   "105|network"
+  "106|monitoring"
 )
 
 # Paths that affect ALL LXCs when changed
@@ -947,8 +951,8 @@ Commands:
   notify-test    Send a test Discord notification to verify the webhook
   help           Show this help
 
-Targets: all, infra, network
-         Or LXC ID: 101, 105
+Targets: all, infra, media, home, productivity, network, monitoring
+         Or LXC ID: 101, 102, 103, 104, 105, 106
          scripts  — force-sync scripts/backup/** to $BACKUP_SCRIPTS_DIR
          gitops   — force-sync scripts/gitops/** to $GITOPS_INSTALL_DIR
                     (restarts gitops-webhook.service)
@@ -958,12 +962,12 @@ Targets: all, infra, network
 Examples:
   $(basename "$0") sync              # Normal poll cycle
   $(basename "$0") status            # Show status
-  $(basename "$0") deploy home       # Force redeploy home LXC 
+  $(basename "$0") deploy media      # Force redeploy media LXC
   $(basename "$0") deploy scripts    # Force resync backup scripts
   $(basename "$0") deploy gitops     # Force resync + restart controller/webhook
   $(basename "$0") deploy traefik    # Force resync Traefik rules
   $(basename "$0") deploy all        # Force redeploy everything
-  $(basename "$0") deploy 103        # Force redeploy LXC 103
+  $(basename "$0") deploy 102        # Force redeploy LXC 102
 EOF
 }
 

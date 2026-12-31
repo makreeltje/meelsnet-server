@@ -95,12 +95,125 @@
       groupName: 'Portainer Ecosystem',
     },
     {
+      description: 'Group Immich microservices to prevent machine-learning version drift',
+      matchDatasources: [
+        'docker',
+      ],
+      groupName: 'Immich Stack',
+      matchPackageNames: ['/^ghcr\\.io/immich-app//'],
+    },
+    {
+      description: 'Group Authentik server and worker to prevent breaking SSO authentication',
+      matchDatasources: [
+        'docker',
+      ],
+      groupName: 'Authentik Stack',
+      matchPackageNames: [
+        '/^ghcr\\.io/goauthentik//',
+      ],
+    },
+    {
+      description: 'Group Nextcloud and its cron sidecar (same image) so the two never drift',
+      matchDatasources: [
+        'docker',
+      ],
+      matchPackageNames: [
+        'nextcloud',
+      ],
+      groupName: 'Nextcloud Stack',
+    },
+    {
+      description: 'Group Arr stack minor and patch updates into one PR (majors stay separate for review)',
+      matchDatasources: [
+        'docker',
+      ],
+      matchUpdateTypes: [
+        'minor',
+        'patch',
+      ],
+      matchPackageNames: [
+        '/^(lscr\\.io\\/)?linuxserver\\/(sonarr|radarr|prowlarr|bazarr)$/',
+      ],
+      groupName: 'Arr Stack',
+    },
+    {
+      description: 'Sonarr v5 beta (linuxserver develop-* tags): track develop-<ver>-ls<n> only, own PR, never automerge. Keeps sonarr-anime on its plain 4.x tag untouched.',
+      matchDatasources: ['docker'],
+      matchPackageNames: ['linuxserver/sonarr'],
+      matchCurrentValue: '/^develop-/',
+      versioning: 'regex:^develop-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)-ls(?<revision>\\d+)$',
+      groupName: null,
+      automerge: false,
+      labels: [
+        'beta',
+        'needs-review',
+      ],
+    },
+    {
+      description: 'Add Bazarr release references',
+      matchDatasources: ['docker'],
+      matchPackageNames: ['lscr.io/linuxserver/bazarr'],
+      prBodyNotes: [
+        'Release references: [LinuxServer image](https://github.com/linuxserver/docker-bazarr/releases) | [Bazarr application](https://github.com/morpheus65535/bazarr/releases)',
+      ],
+    },
+    {
+      description: 'Add Jackett release references',
+      matchDatasources: ['docker'],
+      matchPackageNames: ['lscr.io/linuxserver/jackett'],
+      prBodyNotes: [
+        'Release references: [LinuxServer image](https://github.com/linuxserver/docker-jackett/releases) | [Jackett application](https://github.com/Jackett/Jackett/releases)',
+      ],
+    },
+    {
+      description: 'Add Prowlarr release references',
+      matchDatasources: ['docker'],
+      matchPackageNames: ['linuxserver/prowlarr'],
+      prBodyNotes: [
+        'Release references: [LinuxServer image](https://github.com/linuxserver/docker-prowlarr/releases) | [Prowlarr application](https://github.com/Prowlarr/Prowlarr/releases)',
+      ],
+    },
+    {
+      description: 'Add Radarr release references',
+      matchDatasources: ['docker'],
+      matchPackageNames: ['linuxserver/radarr'],
+      prBodyNotes: [
+        'Release references: [LinuxServer image](https://github.com/linuxserver/docker-radarr/releases) | [Radarr application](https://github.com/Radarr/Radarr/releases)',
+      ],
+    },
+    {
+      description: 'Add SABnzbd release references',
+      matchDatasources: ['docker'],
+      matchPackageNames: ['linuxserver/sabnzbd'],
+      prBodyNotes: [
+        'Release references: [LinuxServer image](https://github.com/linuxserver/docker-sabnzbd/releases) | [SABnzbd application](https://github.com/sabnzbd/sabnzbd/releases)',
+      ],
+    },
+    {
+      description: 'Add Sonarr release references',
+      matchDatasources: ['docker'],
+      matchPackageNames: ['linuxserver/sonarr'],
+      prBodyNotes: [
+        'Release references: [LinuxServer image](https://github.com/linuxserver/docker-sonarr/releases) | [Sonarr application](https://github.com/Sonarr/Sonarr/releases)',
+      ],
+    },
+    {
       description: 'Silence lookup warnings for custom local app packages',
       matchPackageNames: [
         'ghcr.io/makreeltje/3d-prints-calculator',
         'ghcr.io/makreeltje/budget-tracker',
         'ghcr.io/makreeltje/prints-portal',
       ],
+      enabled: false,
+    },
+    {
+      description: 'Tracearr app runs DB migrations on start: never automerge',
+      matchPackageNames: ['ghcr.io/connorgallopo/tracearr'],
+      automerge: false,
+    },
+    {
+      description: 'Tracearr TimescaleDB: major PG / extension bumps need a manual dump-restore or ALTER EXTENSION UPDATE',
+      matchPackageNames: ['timescale/timescaledb-ha'],
       enabled: false,
     },
     {

@@ -1,11 +1,16 @@
 http:
   routers:
-    prints-portal-rtr:
-      rule: 'Host(`printer.{{env "DOMAINNAME_2"}}`)'
+    prints-portal-2-rtr:
+      rule: 'Host(`printer-2.{{env "DOMAINNAME_2"}}`) || Host(`printer.{{env "DOMAINNAME_2"}}`)'
       entryPoints:
         - websecure
       middlewares:
         - chain-no-auth
-      service: k8s-cluster-svc # moved to Kubernetes, see services/kubernetes/k8s-cluster.yml
+      service: prints-portal-2-svc
       tls:
         certResolver: dns-cloudflare
+  services:
+    prints-portal-2-svc:
+      loadBalancer:
+        servers:
+          - url: 'http://{{env "LXC_PRODUCTIVITY_IP"}}:8004'

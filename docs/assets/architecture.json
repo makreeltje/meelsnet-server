@@ -32,9 +32,11 @@
       "accent": "green",
       "services": [
         "Traefik",
+        "Authentik",
         "Worker",
         "Postgres",
         "Redis",
+        "MariaDB",
         "Adminer",
         "Portainer"
       ]
@@ -46,8 +48,16 @@
       "subtitle": "Streaming",
       "accent": "purple",
       "services": [
-        "Gestopt, draait in Kubernetes"
-      ]
+        "Plex",
+        "Jellyfin",
+        "Notifiarr",
+        "Tracearr",
+        "Agregarr",
+        "Watchstate",
+        "Bazarr",
+        "Tautulli"
+      ],
+      "footer": "+ 12 more"
     },
     {
       "title": "LXC 103 · home",
@@ -72,9 +82,16 @@
       "subtitle": "Persoonlijke apps, documents, storage en finance",
       "accent": "blue",
       "services": [
-        "Backrest"
+        "Immich",
+        "Paperless",
+        "Backrest",
+        "n8n",
+        "Budget tracker",
+        "Spoolman",
+        "IT-Tools",
+        "ConvertX"
       ],
-      "footer": "+ 3 more"
+      "footer": "+ 5 more"
     },
     {
       "title": "LXC 105 · network",

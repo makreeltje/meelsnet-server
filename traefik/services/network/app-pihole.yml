@@ -10,7 +10,7 @@
 #       entryPoints:
 #         - websecure
 #       middlewares:
-#         - chain-local-only
+#         - chain-authentik
 #       service: pihole-svc
 #       tls:
 #         certResolver: dns-cloudflare
